@@ -220,6 +220,155 @@ verifie_debug("lx_bug_guillemets", lambda d, p: None,
               lambda p: 'cat > "%s" <<EOF\n%s\nEOF\nfichier="%s"\nwc -l $fichier'
                         % (p["nom"], p["contenu"], p["nom"]))
 
+# -- module jeux -----------------------------------------------------------
+
+def prep_recette(d, p):
+    ecrire(d, "recette_potion", p["lignes"])
+
+# Deux menus : toutes les combinaisons, pas seulement une option à la fois.
+pattern = ex.PATTERNS["lx_jeu_lignes"]
+for p in draws(pattern):
+    for tete in pattern.blanks["tete"][1]:
+        for queue in pattern.blanks["queue"][1]:
+            d = tempfile.mkdtemp()
+            try:
+                prep_recette(d, p)
+                reel = run("head -n %s recette_potion | tail -n %s"
+                           % (tete.c, queue.c), d)
+                simule = ex.build_rows("lx_jeu_lignes", p, {
+                    "tete": tete.id, "queue": queue.id})
+                compare("lx_jeu_lignes", p, tete.c + "|" + queue.c,
+                        reel, simule)
+                # Le décor affiché est celui de `cat -n`, au caractère près.
+                compare("lx_jeu_lignes", p, "cat -n",
+                        run("cat -n recette_potion", d),
+                        p["numerotee"].split("\n"))
+            finally:
+                shutil.rmtree(d)
+print("verifie lx_jeu_lignes")
+
+def prep_entree(d, p):
+    os.mkdir(os.path.join(d, "Entree"))
+    os.mkdir(os.path.join(d, "Cabane"))
+    for nom in p["entree"]:
+        open(os.path.join(d, "Entree", nom), "w").close()
+    open(os.path.join(d, "Cabane", "etendard_1"), "w").close()
+verifie("lx_jeu_ornements", prep_entree,
+        lambda p, c: "cp Entree/%s Cabane/; ls -1 Cabane" % c)
+
+def prep_bureau(d, p):
+    os.mkdir(os.path.join(d, "tiroir"))
+    for nom in p["grimoires"]:
+        open(os.path.join(d, nom), "w").close()
+    ecrire(d, "tiroir/liste.txt", ["grimoire_perdu"])
+verifie("lx_jeu_liste", prep_bureau,
+        lambda p, c: "ls -1 grimoire_* %s tiroir/liste.txt; "
+                     "cat tiroir/liste.txt" % c)
+
+def prep_merlin(d, p):
+    with open(os.path.join(d, "merlin"), "w") as fh:
+        fh.write(ex.render_code("lx_jeu_merlin", p)
+                 .split("$ cat merlin\n")[1].split("\n$ ")[0] + "\n")
+    os.chmod(os.path.join(d, "merlin"), 0o755)
+    ecrire(d, "cle.txt", [p["vieille"]])
+verifie("lx_jeu_merlin", prep_merlin,
+        lambda p, c: "./merlin %s cle.txt; cat cle.txt" % c)
+
+def prep_grimoires(d, p):
+    for nom, lignes in p["textes"]:
+        ecrire(d, nom, lignes)
+verifie("lx_jeu_grep", prep_grimoires, lambda p, c: "grep %s pq grimoire_*" % c)
+for p in draws(ex.PATTERNS["lx_jeu_grep"]):
+    d = tempfile.mkdtemp()
+    try:
+        prep_grimoires(d, p)
+        compare("lx_jeu_grep", p, "head", run("head grimoire_*", d),
+                p["apercu"].split("\n"))
+    finally:
+        shutil.rmtree(d)
+
+def prep_parchemin(d, p):
+    ecrire(d, "parchemin", p["parchemin"].split("\n"))
+verifie("lx_jeu_dette", prep_parchemin,
+        lambda p, c: "grep %s parchemin | grep -v 'PAYÉ'" % c)
+
+def prep_labyrinthe(d, p):
+    for chemin, texte in p["fichiers"]:
+        plein = os.path.join(d, chemin)
+        os.makedirs(os.path.dirname(plein), exist_ok=True)
+        ecrire(d, chemin, [texte])
+verifie("lx_jeu_rubis", prep_labyrinthe,
+        lambda p, c: "find . -type f -exec grep %s rubis '{}' \\; | sort" % c)
+for p in draws(ex.PATTERNS["lx_jeu_rubis"]):
+    d = tempfile.mkdtemp()
+    try:
+        prep_labyrinthe(d, p)
+        compare("lx_jeu_rubis", p, "arbre", run("find . -type f | sort", d),
+                p["arbre"].split("\n"))
+    finally:
+        shutil.rmtree(d)
+
+def prep_tresors(d, p):
+    for nom in p["tresors"]:
+        open(os.path.join(d, nom), "w").close()
+verifie_debug("lx_jeu_bug_coffre", prep_tresors,
+              lambda p: "mkdir Cabane Coffre; mv %s Cabane/Coffre/ 2>/dev/null;"
+                        " ls -1 Cabane/Coffre" % p["noms"])
+# Le message de `mv`, écrit dans la session, et l'attendu une fois corrigé.
+for p in draws(ex.PATTERNS["lx_jeu_bug_coffre"]):
+    d = tempfile.mkdtemp()
+    try:
+        prep_tresors(d, p)
+        compare("lx_jeu_bug_coffre", p, "mv",
+                run("mkdir Cabane Coffre; mv %s Cabane/Coffre/" % p["noms"], d),
+                ["mv: target 'Cabane/Coffre/': No such file or directory"])
+        shutil.rmtree(os.path.join(d, "Cabane"))
+        compare("lx_jeu_bug_coffre", p, "(corrigé)",
+                run("mkdir -p Cabane/Coffre; mv %s Cabane/Coffre/; "
+                    "ls -1 Cabane/Coffre" % p["noms"], d),
+                ex.target_rows("lx_jeu_bug_coffre", p))
+    finally:
+        shutil.rmtree(d)
+
+verifie_debug("lx_jeu_bug_lignes", prep_recette,
+              lambda p: "tail -n 11 recette_potion | head -n 3")
+
+def prep_cave(d, p):
+    for nom in p["avant"].split("\n"):
+        open(os.path.join(d, nom), "w").close()
+verifie_debug("lx_jeu_bug_chats", prep_cave, lambda p: "rm *_chat; ls -1A")
+for p in draws(ex.PATTERNS["lx_jeu_bug_chats"]):
+    d = tempfile.mkdtemp()
+    try:
+        prep_cave(d, p)
+        compare("lx_jeu_bug_chats", p, "ls -1A", run("ls -1A", d),
+                p["avant"].split("\n"))
+        compare("lx_jeu_bug_chats", p, "(corrigé)",
+                run("rm *_chat .*_chat; ls -1A", d),
+                ex.target_rows("lx_jeu_bug_chats", p))
+    finally:
+        shutil.rmtree(d)
+
+def prep_couloir(d, p):
+    for chemin in p["arbre"].split("\n"):
+        plein = os.path.join(d, chemin)
+        os.makedirs(os.path.dirname(plein), exist_ok=True)
+        with open(plein, "w") as fh:
+            fh.write("diamant 42\n" if chemin == p["chemin"] else "rien\n")
+verifie_debug("lx_jeu_bug_xargs", prep_couloir,
+              lambda p: "find . -type f -print | xargs grep -l diamant")
+for p in draws(ex.PATTERNS["lx_jeu_bug_xargs"]):
+    d = tempfile.mkdtemp()
+    try:
+        prep_couloir(d, p)
+        compare("lx_jeu_bug_xargs", p, "arbre", run("find . -type f | sort", d),
+                p["arbre"].split("\n"))
+        compare("lx_jeu_bug_xargs", p, "(corrigé)",
+                run("find . -type f -exec grep -l diamant '{}' \\;", d),
+                ex.target_rows("lx_jeu_bug_xargs", p))
+    finally:
+        shutil.rmtree(d)
+
 print()
 if ECHECS:
     print("ECHECS :", len(ECHECS))

@@ -184,6 +184,7 @@ Sept chapitres aujourd'hui : **Langage C**, **Ligne de commande Linux**, **Rése
 | Filtrer, trier, compter | ●●○○ | 7 | `grep`, `cut`, `sort`, `uniq`, et le tube qui les enchaîne |
 | Droits et recherche | ●●●○ | 6 | `ls -l`, `chmod` octal et symbolique, `find`, `-delete` |
 | Le shell : variables et enchaînements | ●●●● | 7 | `$1` et `$#`, `&&` / `\|\|`, `for`, les étoiles, `sed`, `awk` |
+| Jeux Linux | ●●●○ | 20 | Les commandes du jeu de missions : jokers et fichiers cachés, `head` \| `tail`, `>`, `>>`, `2>`, `<`, `grep -l -i -c -v`, `find -exec`, `xargs` |
 
 **10 exercices de réseau** dans un premier module :
 
@@ -250,6 +251,8 @@ python3 outils/verif_linux.py
 ```
 
 Il monte le décor dans un dossier temporaire, lance la commande de chaque option et compare. Il reste hors de la suite de tests, qui ne peut pas supposer un shell GNU sous la main ; les valeurs qu'il a validées sont recopiées dans `LinuxTest`, qui tourne partout.
+
+Le module **« Jeux Linux »** (`linux_jeux.py`) reprend les commandes du jeu de missions joué en séance — le château, la cave et son labyrinthe, le coffre, le bureau de Merlin, l'échoppe — aux niveaux moyen et avancé. C'est le seul module du chapitre qui ajoute aux trois modes quelques **questions de cours** (`cal`, `date -r` après `mv` ou `cp`, `<`, `ls -a` contre `ls -A`, `$$`). Ses décors sont choisis pour que `ls` et `sort` rangent les noms de la même façon dans toutes les locales, et `outils/verif_linux.py` les rejoue comme les autres, décor affiché compris.
 
 Deux contraintes propres au chapitre, et leur raison :
 
@@ -753,6 +756,7 @@ atelier/
     linux_commun.py     Ce que les modules Linux partagent : session, listings
     linux_fichiers.py   linux_filtres.py
     linux_droits.py     linux_shell.py
+    linux_jeux.py       Les commandes du jeu de missions, avec quelques QCM
     reseau_commun.py    Ce que les modules Réseau partagent : fiche, calcul bit à bit
     reseau_masques.py
     docker_bases.py     Chapitre Docker : les questions de la première séance
