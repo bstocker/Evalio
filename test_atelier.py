@@ -2391,7 +2391,9 @@ class LinuxTest(unittest.TestCase):
                   "lx_trier", "lx_dedoublonner", "lx_palmares",
                   "lx_chmod_octal", "lx_chmod_symbolique", "lx_trouver",
                   "lx_menage", "lx_args", "lx_enchainer", "lx_remplacer",
-                  "lx_total", "lx_pour_chaque")
+                  "lx_total", "lx_pour_chaque", "lx_jeu_lignes",
+                  "lx_jeu_ornements", "lx_jeu_liste", "lx_jeu_merlin",
+                  "lx_jeu_grep", "lx_jeu_dette", "lx_jeu_rubis")
 
     def setUp(self):
         fd, self.path = tempfile.mkstemp(suffix=".sqlite")
@@ -2420,11 +2422,11 @@ class LinuxTest(unittest.TestCase):
                 return chapter
         raise AssertionError("pas de chapitre Linux")
 
-    def test_the_chapter_holds_four_modules(self):
+    def test_the_chapter_holds_five_modules(self):
         chapitre = self.chapitre()
         self.assertEqual([m.key for m in chapitre.modules],
                          ["linux_fichiers", "linux_filtres", "linux_droits",
-                          "linux_shell"])
+                          "linux_shell", "linux_jeux"])
         for module in chapitre.modules:
             for key in module.keys:
                 self.assertIn(key, ex.PATTERNS, key)
@@ -2435,15 +2437,20 @@ class LinuxTest(unittest.TestCase):
                    for m in self.chapitre().modules for k in m.keys}
         self.assertEqual(niveaux, set(ex.LEVELS))
 
-    def test_the_chapter_uses_the_three_modes(self):
+    def test_the_chapter_uses_the_four_modes(self):
         modes = {ex.PATTERNS[k].mode
                  for m in self.chapitre().modules for k in m.keys}
-        self.assertEqual(modes, {"complete", "debug", "predict"})
+        self.assertEqual(modes, {"complete", "debug", "predict", "qcm"})
 
     def test_every_exercise_shows_a_session_or_a_script(self):
-        """Un bloc commence par une invite, ou c'est un script à lire."""
+        """Un bloc commence par une invite, ou c'est un script à lire.
+
+        Les questions de cours n'ont pas de bloc : l'énoncé suffit.
+        """
         for module in self.chapitre().modules:
             for key in module.keys:
+                if ex.PATTERNS[key].mode == "qcm":
+                    continue
                 with self.subTest(exercice=key):
                     tpl = ex.PATTERNS[key].tpl
                     self.assertTrue(tpl.startswith("$ ")
@@ -3085,6 +3092,52 @@ class DockerActionsTest(unittest.TestCase):
     def test_the_right_answers_move_around(self):
         places = {ex.PATTERNS[k].ref["choix"] for k in self.module().keys}
         self.assertEqual(places, {"c0", "c1", "c2", "c3"})
+
+
+class LinuxJeuxTest(unittest.TestCase):
+    """Le module « Jeux Linux » : quatre modes, niveaux moyen et avancé."""
+
+    def motifs(self):
+        return [ex.PATTERNS[k] for k in ex.MODULE_BY_KEY["linux_jeux"].keys]
+
+    def test_twenty_exercises_in_the_linux_chapter(self):
+        motifs = self.motifs()
+        self.assertEqual(len(motifs), 20)
+        for pattern in motifs:
+            with self.subTest(exercice=pattern.key):
+                self.assertTrue(pattern.key.startswith("lx_jeu_"))
+                self.assertEqual(ex.chapter_of(pattern.key).key, "linux")
+
+    def test_every_mode_at_medium_and_hard_levels(self):
+        motifs = self.motifs()
+        self.assertEqual({p.mode for p in motifs},
+                         {"complete", "predict", "debug", "qcm"})
+        self.assertEqual({p.level for p in motifs}, {3, 4})
+
+    def test_debug_sessions_explain_how_to_read_themselves(self):
+        for pattern in self.motifs():
+            if pattern.mode != "debug":
+                continue
+            with self.subTest(exercice=pattern.key):
+                self.assertIn("session de terminal", pattern.lesson[0])
+
+    def test_the_right_answers_move_around(self):
+        places = {p.ref["choix"] for p in self.motifs() if p.mode == "qcm"}
+        self.assertEqual(len(places), 4)
+
+    def test_head_then_tail_cuts_lines_nine_to_eleven(self):
+        params = ex.draw_params("lx_jeu_lignes")
+        self.assertEqual(ex.target_rows("lx_jeu_lignes", params),
+                         params["lignes"][8:11])
+
+    def test_a_short_pattern_catches_the_duchesne_too(self):
+        pattern = ex.PATTERNS["lx_jeu_dette"]
+        params = ex.draw_params("lx_jeu_dette")
+        large = ex.build_rows("lx_jeu_dette", params,
+                              dict(pattern.ref, motif="b"))
+        self.assertTrue(any("Duchesne" in l for l in large))
+        self.assertFalse(any("Duchesne" in l for l in
+                             ex.target_rows("lx_jeu_dette", params)))
 
 
 class DockerSecuriteTest(unittest.TestCase):
