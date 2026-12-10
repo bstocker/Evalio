@@ -163,7 +163,7 @@ Le catalogue a trois étages : **chapitre → module → exercice**.
 
 Un **chapitre** réunit des modules d'un même domaine. Un **module** porte un titre, un niveau indicatif et un résumé. Chaque **exercice** garde son propre niveau, plus fin, et son mode.
 
-Sept chapitres aujourd'hui : **Langage C**, **Ligne de commande Linux**, **Réseau**, **Docker**, **Révisions** et **Allemand**, tous décrits en Python dans `atelier/modules/`, et **QCM**, qui accueille en plus des modules **importés au format Excel** depuis la console (voir **Le chapitre QCM**).
+Huit chapitres aujourd'hui : **Langage C**, **Ligne de commande Linux**, **Réseau**, **Docker**, **Cybersécurité**, **Révisions** et **Allemand**, tous décrits en Python dans `atelier/modules/`, et **QCM**, qui accueille en plus des modules **importés au format Excel** depuis la console (voir **Le chapitre QCM**).
 
 **55 exercices de C** répartis en six modules :
 
@@ -198,6 +198,12 @@ Sept chapitres aujourd'hui : **Langage C**, **Ligne de commande Linux**, **Rése
 | --- | --- | --- | --- |
 | Les conteneurs : premiers pas | ●○○○ | 17 | `docker run -d -p`, `--name`, `docker ps -a`, `stop`, `start`, `rm`, Docker Hub |
 | Sécurisation Docker | ●●●○ | 20 | Trivy (dépendances, image, gating CI/CD), `USER`, `COPY --chown`, `.dockerignore`, build multi-étapes, `HEALTHCHECK` |
+
+**20 exercices de cybersécurité** dans un premier module :
+
+| Module | Niveau | Exercices | Ce qu'il fait travailler |
+| --- | --- | --- | --- |
+| EBIOS RM | ●●●○ | 20 | Valeurs métier et biens supports, critères D, I, C, échelle de gravité, socle NIST CSF 2.0 et ISO 27001, couples SR/OV, menace des parties prenantes, risque initial et résiduel |
 
 **94 exercices de C, de Linux et de réseau** et **17 questions sur Docker**, plus les 15 questions du QCM livré.
 
@@ -292,6 +298,27 @@ Des **questions de cours**, au format du QCM — une question, quatre propositio
 Chaque bonne réponse a été rejouée sur un vrai démon Docker : le port déjà alloué, le nom déjà pris, le `docker rm` refusé sur un conteneur qui tourne, le conteneur arrêté qui reste dans `docker ps -a`. `DockerTest` veille à ce qu'aucun énoncé, aucune bonne réponse ni aucune explication ne cite une commande Docker non vue en séance ; seules les propositions fausses peuvent en inventer.
 
 Le module **« Sécurisation Docker »** (`docker_securite.py`) suit la séance « Sécurité et audit des images ». Il mêle les quatre modes, du niveau 1 au niveau 4 : 4 Dockerfiles à compléter, 4 prédictions, 4 bugs à expliquer et 8 questions de cours. Ses exercices montrent une session de terminal, comme au chapitre Linux : le Dockerfile (`cat Dockerfile`), une construction rendue muette, puis la commande dont la sortie compte (`id`, `stat`, `ls -A`, `docker inspect`, le code de retour de Trivy). Chaque sortie, pour chaque tirage et chaque choix, a été relevée en construisant les images sur `python:3.13.8-slim-trixie` et en lançant Trivy sur les dépendances de l'atelier. Le chapitre affiche désormais « Exécuter la commande » sur son bouton.
+
+### Le chapitre Cybersécurité
+
+L'analyse de risque, sur le cas fil rouge de l'atelier S1 : le **Groupement Alcyon**, une organisation fictive de la grande distribution. Le module **« EBIOS RM »** (`atelier/modules/cyber_ebios.py`) reprend les notions de l'atelier — valeur métier, bien support, événement redouté, source de risque, socle de sécurité, écosystème, scénarios et mesures — et les fait travailler dans les quatre modes, du niveau 1 au niveau 4 : 7 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 5 questions de cours.
+
+Comme au chapitre Réseau, un exercice montre une **fiche d'analyse** : les lignes `nom : valeur` sont les données, les lignes `nom = …` disent ce qu'on en tire.
+
+```
+Partie       Dép.   Pén.   Mat.   Conf.
+PP-ORBIS     4      4      3      2
+…
+Menace = (Dépendance × Pénétration) / (Maturité × Confiance)
+Zone   = danger si Menace ≥ __________
+```
+
+- Les **fiches de calcul** tirent leurs notes par élève : score d'un couple SR/OV (retenu à partir de 7), menace d'une partie prenante et sa zone (danger dès 2,5, contrôle dès 1), niveau de risque `Gravité × Vraisemblance` avant et après mesures. Les notes de chaque tirage sont choisies pour que chaque mauvais choix, même combiné à un autre, change au moins une ligne ; `EbiosTest` le vérifie sur toutes les combinaisons.
+- Les **fiches de classement** (valeur métier ou bien support ?, D, I ou C ?, G1 à G4 ?) suivent la forme des fiches de révision : la cible donne une propriété de la notion attendue, jamais son nom, et chaque menu a sa ligne de sortie.
+- Les **prédictions** demandent d'écrire le résultat d'une fiche, dont le rattachement de constats d'audit à une fonction du NIST CSF 2.0 et à un thème de l'ISO/IEC 27001:2022.
+- Les **diagnostics** montrent les erreurs typiques de l'atelier : un outil rangé parmi les valeurs métier, une formule de menace renversée, une gravité jugée sur un serveur plutôt que sur le métier, un résiduel où l'on baisse la gravité avec des mesures qui ne réduisent que la vraisemblance.
+
+Les calculs se font en fractions exactes, et l'arrondi au centième se fait comme sur papier : 1/8 s'écrit `0,13`. Le bouton du chapitre affiche « Vérifier mon analyse ».
 
 ### Le chapitre Allemand
 
@@ -761,6 +788,7 @@ atelier/
     reseau_masques.py
     docker_bases.py     Chapitre Docker : les questions de la première séance
     docker_securite.py  Chapitre Docker : Trivy et durcissement des images
+    cyber_ebios.py      Chapitre Cybersécurité : l'analyse de risque EBIOS RM
     qcm_docker.py       Le QCM livré avec l'application
   scoring.py            Barème : valeur d'un motif, essais manqués, pénalités
   student.py            Parcours étudiant et API

@@ -3178,6 +3178,100 @@ class DockerSecuriteTest(unittest.TestCase):
                          "Exécuter la commande")
 
 
+class EbiosTest(unittest.TestCase):
+    """Le module « EBIOS RM » : des fiches d'analyse, dans les quatre modes."""
+
+    def motifs(self):
+        return [ex.PATTERNS[k] for k in ex.MODULE_BY_KEY["cyber_ebios"].keys]
+
+    def test_twenty_exercises_in_the_cyber_chapter(self):
+        motifs = self.motifs()
+        self.assertEqual(len(motifs), 20)
+        for pattern in motifs:
+            with self.subTest(exercice=pattern.key):
+                self.assertTrue(pattern.key.startswith("ebios_"))
+                self.assertEqual(ex.chapter_of(pattern.key).key, "cyber")
+        chapitre = ex.chapter_of("ebios_srov")
+        self.assertEqual(chapitre.title, "Cybersécurité")
+        self.assertEqual(chapitre.action, "Vérifier mon analyse")
+
+    def test_every_mode_and_every_level(self):
+        motifs = self.motifs()
+        self.assertEqual({p.mode for p in motifs},
+                         {"complete", "predict", "debug", "qcm"})
+        self.assertEqual({p.level for p in motifs}, set(ex.LEVELS))
+
+    def test_every_sheet_explains_how_to_read_itself(self):
+        for pattern in self.motifs():
+            if pattern.mode == "qcm":
+                continue
+            with self.subTest(exercice=pattern.key):
+                self.assertIn("fiche d'analyse", pattern.lesson[0])
+
+    def test_nothing_speaks_of_programs(self):
+        """Une fiche d'analyse n'est ni un programme ni du code."""
+        for pattern in self.motifs():
+            with self.subTest(exercice=pattern.key):
+                texte = " ".join((pattern.brief, pattern.why)
+                                 + tuple(pattern.lesson))
+                for mot in ("programme", "instruction", "code", "boucle",
+                            "Il n'y arrive"):
+                    self.assertNotIn(mot, texte)
+
+    def test_no_combination_of_menus_reproduces_the_target(self):
+        """Pas même en se trompant sur deux menus à la fois."""
+        for pattern in self.motifs():
+            if pattern.mode != "complete":
+                continue
+            menus = [[(b, o.id) for o in options]
+                     for b, (_label, options) in pattern.blanks.items()]
+            for params in tirages(pattern):
+                cible = ex.target_rows(pattern.key, params)
+                for combinaison in itertools.product(*menus):
+                    selection = dict(combinaison)
+                    if selection == pattern.ref:
+                        continue
+                    with self.subTest(exercice=pattern.key,
+                                      selection=selection):
+                        self.assertNotEqual(
+                            ex.build_rows(pattern.key, params, selection),
+                            cible)
+
+    def test_the_threat_follows_the_formula(self):
+        """(Dépendance × Pénétration) / (Maturité × Confiance), arrondie."""
+        params = {"g": 0}
+        params.update(ex.PATTERNS["ebios_menace"].derive(params))
+        self.assertEqual(ex.target_rows("ebios_menace", params),
+                         ["Menace : 8,00"])
+        params = {"cas": 0}
+        params.update(ex.PATTERNS["ebios_zones"].derive(params))
+        self.assertEqual(ex.target_rows("ebios_zones", params),
+                         ["PP-ORBIS : 2,67 (danger)",
+                          "PP-CAISSIO : 2,25 (contrôle)",
+                          "PP-LOGIVIA : 1,33 (contrôle)",
+                          "PP-BANQUE : 0,67 (veille)"])
+
+    def test_the_residual_risk_never_exceeds_the_initial_one(self):
+        from atelier.modules import cyber_ebios
+        for tirage in cyber_ebios.RISQUES:
+            for g, v, rg, rv in tirage:
+                with self.subTest(risque=(g, v, rg, rv)):
+                    self.assertLessEqual(rg, g)
+                    self.assertLessEqual(rv, v)
+                    self.assertLess(rg * rv, g * v)
+
+    def test_a_sixth_couple_is_set_aside_and_a_seventh_kept(self):
+        params = {"cas": 0}
+        params.update(ex.PATTERNS["ebios_srov"].derive(params))
+        self.assertEqual(ex.target_rows("ebios_srov", params),
+                         ["SROV-01 : 8 (retenu)", "SROV-02 : 7 (retenu)",
+                          "SROV-03 : 6 (écarté)", "SROV-04 : 5 (écarté)"])
+
+    def test_the_right_answers_move_around(self):
+        places = {p.ref["choix"] for p in self.motifs() if p.mode == "qcm"}
+        self.assertEqual(places, {"c0", "c1", "c2", "c3"})
+
+
 class AllemandTest(unittest.TestCase):
     """Chapitre Allemand : chaque erreur reçoit un indice, jamais la réponse."""
 
