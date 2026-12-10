@@ -10,7 +10,7 @@
         <h1>{{ roster['title'] }}</h1>
         <span class="pill {{ 'ok' if roster['status'] == 'open' }}">{{ 'ouverte' if roster['status'] == 'open' else 'close' }}</span>
       </div>
-      <p class="muted">Liste de classe créée le
+      <p class="muted">{{ 'Liste de récupération d’e-mails' if roster['kind'] == 'email' else 'Liste de classe' }} créée le
         {{ roster['created_at']|local_date }}{% if roster['created_by'] %}
         par {{ roster['created_by'] }}{% endif %}.</p>
     </div>
@@ -52,8 +52,15 @@
         <input class="mono" id="join-url" value="{{ join_url }}" readonly
                onfocus="this.select()">
       </div>
+      {% if roster['kind'] == 'email' %}
+      <p class="hint">Le QR code mène à ce lien. L'auditeur y saisit son nom,
+         son prénom et son adresse e-mail, puis enregistre&nbsp;: il
+         apparaît aussitôt ci-dessous.</p>
+      {% else %}
       <p class="hint">Le QR code mène à ce lien. L'élève y saisit son nom et
-         son prénom, puis enregistre&nbsp;: il apparaît aussitôt ci-dessous.</p>
+         son prénom, puis enregistre&nbsp;: il apparaît aussitôt
+         ci-dessous.</p>
+      {% endif %}
       <span class="joinbox-label">Inscrits</span>
       <span class="joincode" id="count">—</span>
     </div>
@@ -67,7 +74,7 @@
   </div>
   <div class="tablewrap">
     <table class="table">
-      <thead><tr><th>Nom</th><th>Prénom</th><th>Enregistré le</th><th></th></tr></thead>
+      <thead><tr><th>Nom</th><th>Prénom</th>{% if roster['kind'] == 'email' %}<th>Adresse e-mail</th>{% endif %}<th>Enregistré le</th><th></th></tr></thead>
       <tbody id="entries"></tbody>
     </table>
   </div>
@@ -79,6 +86,7 @@
 {% block scripts %}
 <script>
   window.ROSTER_URL = "{{ url_for('roster.api_entries', roster_id=roster['id']) }}";
+  window.ROSTER_EMAIL = {{ 'true' if roster['kind'] == 'email' else 'false' }};
   window.ROSTER_DELETE = "{{ url_for('roster.delete_entry', roster_id=roster['id'], entry_id=0) }}";
 </script>
 <script src="{{ url_for('static', filename='js/vendor/qrcode-generator-1.4.4.js') }}"></script>

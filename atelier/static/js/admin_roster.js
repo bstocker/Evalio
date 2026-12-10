@@ -47,6 +47,7 @@
       var tr = document.createElement("tr");
       tr.appendChild(cell(entry.last_name));
       tr.appendChild(cell(entry.first_name));
+      if (window.ROSTER_EMAIL) tr.appendChild(cell(entry.email));
       var at = cell(entry.at);
       at.className = "mono";
       tr.appendChild(at);

@@ -139,27 +139,30 @@
       </details>
 {% endmacro %}
 
-{% if notice %}<p class="notice ok-notice">{{ notice }}</p>{% endif %}
-{% if error %}<p class="alert">{{ error }}</p>{% endif %}
-
-<div class="card">
-  <h1>Listes de classe</h1>
-  <p class="muted">Projetez un QR code&nbsp;: chaque élève le flashe avec son
-     téléphone, puis saisit son nom et son prénom. Vous gardez la liste et
-     pouvez l'exporter au format Excel.</p>
+{# Une famille de listes a QR code, repliable : la liste de classe ou la
+   recuperation d'e-mails. `kind` part avec le formulaire de creation ;
+   l'etat plie ou deplie est retenu par le navigateur (cf. admin_folds.js). #}
+{% macro roster_fold(kind, items, title, intro, placeholder, noun) %}
+<details class="card fold" data-fold="roster-{{ kind }}" open>
+  <summary class="fold-head">
+    <h1>{{ title }}</h1>
+    {% if items %}<span class="pill">{{ items|length }} liste{{ 's' if items|length > 1 }}</span>{% endif %}
+  </summary>
+  <p class="muted">{{ intro }}</p>
   <form method="post" action="{{ url_for('roster.create') }}" class="form-row">
+    <input type="hidden" name="kind" value="{{ kind }}">
     <label class="grow">Nom de la liste
-      <input name="title" maxlength="120" placeholder="B2 CDA" required>
+      <input name="title" maxlength="120" placeholder="{{ placeholder }}" required>
     </label>
     <button type="submit" class="primary">Créer et afficher le QR code</button>
   </form>
-  {% if rosters %}
+  {% if items %}
   <div class="tablewrap">
     <table class="table">
-      <thead><tr><th>Liste</th><th>Inscrits</th><th>Créée le</th>
+      <thead><tr><th>Liste</th><th>{{ noun|capitalize }}</th><th>Créée le</th>
                  <th>Créée par</th><th>État</th><th></th></tr></thead>
       <tbody>
-        {% for r in rosters %}
+        {% for r in items %}
         <tr>
           <td class="strong">{{ r['title'] }}</td>
           <td>{{ r['entries'] }}</td>
@@ -181,7 +184,15 @@
     </table>
   </div>
   {% endif %}
-</div>
+</details>
+{% endmacro %}
+
+{% if notice %}<p class="notice ok-notice">{{ notice }}</p>{% endif %}
+{% if error %}<p class="alert">{{ error }}</p>{% endif %}
+
+{{ roster_fold('class', rosters, 'Listes de classe',
+     "Projetez un QR code : chaque élève le flashe avec son téléphone, puis saisit son nom et son prénom. Vous gardez la liste et pouvez l'exporter au format Excel.",
+     'B2 CDA', 'inscrits') }}
 
 <div class="card">
   <h1>Nouvelle session</h1>
@@ -338,6 +349,9 @@
     <button type="submit" class="primary">Importer</button>
   </form>
 </div>
+{{ roster_fold('email', mailings, 'Récupération e-mail',
+     "Projetez un QR code : chaque auditeur le flashe avec son téléphone, puis saisit son nom, son prénom et son adresse e-mail. Vous gardez la liste et pouvez l'exporter au format Excel.",
+     'Formation cybersécurité, décembre', 'inscrits') }}
 {% include "_exercise_sheet.html" %}
 {% endblock %}
 
@@ -345,4 +359,5 @@
 <script src="{{ url_for('static', filename='js/admin_compose.js') }}"></script>
 <script src="{{ url_for('static', filename='js/admin_preview.js') }}"></script>
 <script src="{{ url_for('static', filename='js/admin_sections.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin_folds.js') }}"></script>
 {% endblock %}

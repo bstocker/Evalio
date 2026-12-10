@@ -2214,6 +2214,10 @@ class MigrationTest(unittest.TestCase):
         self.assertIn("exam_mode", self._columns("session"))
         self.assertIn("created_by", self._columns("session"))
         self.assertIn("revision_mode", self._columns("session"))
+        # Les listes d'avant la récupération d'e-mails restent des listes
+        # de classe, sans adresse.
+        self.assertIn("kind", self._columns("roster"))
+        self.assertIn("email", self._columns("roster_entry"))
 
         import sqlite3
         conn = sqlite3.connect(self.path)
@@ -3965,6 +3969,131 @@ class RosterTest(unittest.TestCase):
             roster.MAX_ENTRIES = saved
         self.assertIn("complète", page)
         self.assertEqual(self.entries(roster_id)["count"], 2)
+
+
+class EmailRosterTest(RosterTest):
+    """Récupération e-mail : la liste de classe, plus une adresse.
+
+    Hérite de `RosterTest` pour ses outils ; ses propres tests rejouent ceux
+    de la liste de classe, qui doivent rester verts.
+    """
+
+    def make_email_roster(self, title="Formation cyber"):
+        resp = self.admin.post("/admin/listes",
+                               data={"title": title, "kind": "email"})
+        roster_id = int(resp.headers["Location"].rstrip("/").split("/")[-1])
+        page = self.admin.get("/admin/listes/%d" % roster_id) \
+                         .get_data(as_text=True)
+        url = re.search(r'data-url="([^"]+)"', page).group(1)
+        return roster_id, urllib.parse.urlparse(url).path
+
+    def register_email(self, path, email, last="Lovelace", first="Ada"):
+        return self.app.test_client().post(
+            path, data={"last_name": last, "first_name": first,
+                        "email": email})
+
+    def test_both_sections_fold_and_email_comes_last(self):
+        page = self.admin.get("/admin/").get_data(as_text=True)
+        self.assertIn('<details class="card fold" data-fold="roster-class" '
+                      'open>', page)
+        self.assertIn('<details class="card fold" data-fold="roster-email" '
+                      'open>', page)
+        self.assertIn("admin_folds.js", page)
+        # Tout en bas : après la dernière carte, l'import d'un QCM.
+        self.assertLess(page.index("Importer un QCM"),
+                        page.index("Récupération e-mail"))
+
+    def test_each_list_appears_in_its_own_section(self):
+        self.make_roster("B2 CDA")
+        self.make_email_roster("Formation cyber")
+        page = self.admin.get("/admin/").get_data(as_text=True)
+        section = page.index('data-fold="roster-email"')
+        self.assertLess(page.index("B2 CDA"), section)
+        self.assertGreater(page.index("Formation cyber"), section)
+
+    def test_only_the_email_list_asks_for_an_address(self):
+        _, classe = self.make_roster()
+        _, emails = self.make_email_roster()
+        client = self.app.test_client()
+        self.assertNotIn('name="email"', client.get(classe)
+                         .get_data(as_text=True))
+        form = client.get(emails).get_data(as_text=True)
+        self.assertIn('type="email" name="email"', form)
+        self.assertIn('autocomplete="email"', form)
+
+    def test_an_auditor_leaves_an_address(self):
+        roster_id, path = self.make_email_roster()
+        page = self.register_email(path, " ada@exemple.fr ") \
+                   .get_data(as_text=True)
+        self.assertIn("ada@exemple.fr", page)
+        self.assertIn("est enregistrée", page)
+        entry = self.entries(roster_id)["entries"][0]
+        self.assertEqual((entry["last_name"], entry["first_name"],
+                          entry["email"]),
+                         ("Lovelace", "Ada", "ada@exemple.fr"))
+        teacher = self.admin.get("/admin/listes/%d" % roster_id) \
+                            .get_data(as_text=True)
+        self.assertIn("<th>Adresse e-mail</th>", teacher)
+        self.assertIn("window.ROSTER_EMAIL = true", teacher)
+
+    def test_a_malformed_address_is_refused(self):
+        roster_id, path = self.make_email_roster()
+        for faute in ("", "ada.exemple.fr", "ada@exemple", "ada @exemple.fr"):
+            with self.subTest(adresse=faute):
+                page = self.register_email(path, faute).get_data(as_text=True)
+                self.assertIn("pas valide", page)
+                # Le nom saisi n'est pas perdu.
+                self.assertIn('value="Lovelace"', page)
+        self.assertEqual(self.entries(roster_id)["count"], 0)
+
+    def test_coming_back_corrects_the_address(self):
+        roster_id, path = self.make_email_roster()
+        self.register_email(path, "ada@exemple.fr")
+        page = self.register_email(path, "ada.lovelace@exemple.fr",
+                                   "LOVELACE", "ada").get_data(as_text=True)
+        self.assertIn("a été remplacée", page)
+        data = self.entries(roster_id)
+        self.assertEqual(data["count"], 1)
+        self.assertEqual(data["entries"][0]["email"],
+                         "ada.lovelace@exemple.fr")
+        page = self.register_email(path, "ada.lovelace@exemple.fr") \
+                   .get_data(as_text=True)
+        self.assertIn("Rien n'a été ajouté", page)
+
+    def test_a_class_list_ignores_an_address(self):
+        roster_id, path = self.make_roster()
+        self.register_email(path, "ada@exemple.fr")
+        self.assertEqual(self.entries(roster_id)["entries"][0]["email"], "")
+
+    def test_an_unknown_kind_falls_back_to_a_class_list(self):
+        resp = self.admin.post("/admin/listes",
+                               data={"title": "X", "kind": "pirate"})
+        roster_id = int(resp.headers["Location"].rstrip("/").split("/")[-1])
+        page = self.admin.get("/admin/").get_data(as_text=True)
+        self.assertLess(page.index('href="/admin/listes/%d"' % roster_id),
+                        page.index('data-fold="roster-email"'))
+
+    def test_excel_export_with_addresses(self):
+        from openpyxl import load_workbook
+        roster_id, path = self.make_email_roster()
+        self.register_email(path, "ada@exemple.fr")
+        resp = self.admin.get("/admin/listes/%d/export.xlsx" % roster_id)
+        self.assertIn("emails-Formation_cyber.xlsx",
+                      resp.headers["Content-Disposition"])
+        sheet = load_workbook(io.BytesIO(resp.data)).active
+        rows = list(sheet.iter_rows(values_only=True))
+        self.assertEqual(rows[0], ("Nom", "Prénom", "Adresse e-mail",
+                                   "Date et heure d'enregistrement"))
+        self.assertEqual(rows[1][:3], ("Lovelace", "Ada", "ada@exemple.fr"))
+        self.assertEqual(sheet.cell(2, 3).data_type, "s")
+        self.assertIsInstance(rows[1][3], datetime.datetime)
+        self.assertEqual(sheet.auto_filter.ref, "A1:D2")
+
+    def test_the_projection_mentions_the_address(self):
+        roster_id, _path = self.make_email_roster()
+        page = self.admin.get("/admin/listes/%d/projection" % roster_id) \
+                         .get_data(as_text=True)
+        self.assertIn("et votre adresse e-mail", page)
 
 
 if __name__ == "__main__":

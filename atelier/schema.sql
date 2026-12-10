@@ -146,13 +146,15 @@ CREATE TABLE IF NOT EXISTS generation_request (
 );
 
 -- Listes de classe (cf. atelier/roster.py) : l'enseignant projette un QR
--- code, chaque eleve y inscrit son nom et son prenom. Rien a voir avec les
+-- code, chaque eleve y inscrit son nom et son prenom, et son adresse
+-- e-mail pour une liste de recuperation d'e-mails. Rien a voir avec les
 -- copies d'une session d'exercices : ni jeton, ni cookie, un simple releve.
 CREATE TABLE IF NOT EXISTS roster (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     code        TEXT    NOT NULL UNIQUE,         -- dans l'URL du QR code
     title       TEXT    NOT NULL,                -- « B2 CDA »
     status      TEXT    NOT NULL DEFAULT 'open', -- open | closed
+    kind        TEXT    NOT NULL DEFAULT 'class',-- class | email
     created_by  TEXT    NOT NULL DEFAULT '',
     created_at  TEXT    NOT NULL,
     closed_at   TEXT
@@ -163,6 +165,7 @@ CREATE TABLE IF NOT EXISTS roster_entry (
     roster_id   INTEGER NOT NULL REFERENCES roster(id) ON DELETE CASCADE,
     first_name  TEXT    NOT NULL,
     last_name   TEXT    NOT NULL,
+    email       TEXT    NOT NULL DEFAULT '',     -- listes « email » seules
     created_at  TEXT    NOT NULL
 );
 
