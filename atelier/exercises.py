@@ -22,8 +22,9 @@ from .engine import (  # noqa: F401  — réexportés pour le reste de l'appli
     shuffled_blanks, specs, substitute, target_rows, unregister,
 )
 from .modules import (allemand_u01, allemand_u02, allemand_u03, arguments,
-                      boucles, chaines, conditions, docker_actions,
-                      docker_bases, docker_securite, ie3514_s1, ie3514_s2,
+                      boucles, chaines, conditions, cyber_ebios,
+                      docker_actions, docker_bases, docker_securite,
+                      ie3514_s1, ie3514_s2,
                       ie3514_s3, ie3514_s4, ie3514_s5, linux_droits,
                       linux_fichiers, linux_filtres, linux_jeux,
                       linux_shell, qcm_docker, recursif, reseau_masques,
@@ -65,6 +66,14 @@ BASE_CHAPTERS = (
         action="Exécuter la commande",
     ),
     Chapter(
+        key="cyber",
+        title="Cybersécurité",
+        summary="L'analyse de risque et les référentiels de sécurité, "
+                "module par module.",
+        modules=(cyber_ebios.MODULE,),
+        action="Vérifier mon analyse",
+    ),
+    Chapter(
         key="revisions",
         title="Révisions",
         summary="Des fiches à trous et des questions de cours pour réviser "
@@ -98,9 +107,9 @@ QCM_CHAPTER_KEY = "qcm"
 for _module in (boucles, conditions, chaines, tableaux, recursif,
                 arguments, linux_fichiers, linux_filtres, linux_droits,
                 linux_shell, linux_jeux, reseau_masques, docker_bases,
-                docker_actions, docker_securite, ie3514_s1, ie3514_s2,
-                ie3514_s3, ie3514_s4, ie3514_s5, allemand_u01, allemand_u02,
-                allemand_u03, qcm_docker):
+                docker_actions, docker_securite, cyber_ebios, ie3514_s1,
+                ie3514_s2, ie3514_s3, ie3514_s4, ie3514_s5, allemand_u01,
+                allemand_u02, allemand_u03, qcm_docker):
     register(_module.PATTERNS)
 
 # Modules importés actuellement chargés : clé -> Module. Reconstruits par
