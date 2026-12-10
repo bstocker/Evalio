@@ -199,8 +199,7 @@ def dashboard():
     # Import tardif : roster s'appuie sur ce module-ci pour l'authentification.
     from . import roster
     return render_template(
-        "admin_dashboard.html", sessions=sessions,
-        rosters=roster.listing("class"), mailings=roster.listing("email"),
+        "admin_dashboard.html", sessions=sessions, rosters=roster.listing(),
         catalogue=catalogue, levels=ex.LEVELS,
         qcm_key=ex.QCM_CHAPTER_KEY,
         qcm_groups=sections.group(qcm_modules),

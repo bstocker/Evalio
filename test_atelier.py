@@ -3972,7 +3972,7 @@ class RosterTest(unittest.TestCase):
 
 
 class EmailRosterTest(RosterTest):
-    """Récupération e-mail : la liste de classe, plus une adresse.
+    """La case « adresse e-mail » : la liste de classe, plus une adresse.
 
     Hérite de `RosterTest` pour ses outils ; ses propres tests rejouent ceux
     de la liste de classe, qui doivent rester verts.
@@ -3980,7 +3980,7 @@ class EmailRosterTest(RosterTest):
 
     def make_email_roster(self, title="Formation cyber"):
         resp = self.admin.post("/admin/listes",
-                               data={"title": title, "kind": "email"})
+                               data={"title": title, "ask_email": "1"})
         roster_id = int(resp.headers["Location"].rstrip("/").split("/")[-1])
         page = self.admin.get("/admin/listes/%d" % roster_id) \
                          .get_data(as_text=True)
@@ -3992,24 +3992,30 @@ class EmailRosterTest(RosterTest):
             path, data={"last_name": last, "first_name": first,
                         "email": email})
 
-    def test_both_sections_fold_and_email_comes_last(self):
+    def test_one_folding_card_with_an_email_box(self):
         page = self.admin.get("/admin/").get_data(as_text=True)
-        self.assertIn('<details class="card fold" data-fold="roster-class" '
-                      'open>', page)
-        self.assertIn('<details class="card fold" data-fold="roster-email" '
-                      'open>', page)
+        self.assertIn('<details class="card fold" data-fold="roster" open>',
+                      page)
         self.assertIn("admin_folds.js", page)
-        # Tout en bas : après la dernière carte, l'import d'un QCM.
-        self.assertLess(page.index("Importer un QCM"),
-                        page.index("Récupération e-mail"))
+        self.assertIn('type="checkbox" name="ask_email"', page)
+        self.assertIn("Demander aussi l'adresse e-mail", page)
+        # Plus de carte à part pour les e-mails.
+        self.assertNotIn("Récupération e-mail", page)
+        self.assertEqual(page.count('class="card fold"'), 1)
 
-    def test_each_list_appears_in_its_own_section(self):
+    def test_both_kinds_share_the_card_and_the_email_one_is_tagged(self):
         self.make_roster("B2 CDA")
         self.make_email_roster("Formation cyber")
         page = self.admin.get("/admin/").get_data(as_text=True)
-        section = page.index('data-fold="roster-email"')
-        self.assertLess(page.index("B2 CDA"), section)
-        self.assertGreater(page.index("Formation cyber"), section)
+        fin = page.index("</details>", page.index('data-fold="roster"'))
+        self.assertLess(page.index("B2 CDA"), fin)
+        self.assertLess(page.index("Formation cyber"), fin)
+        cellules = dict(re.findall(
+            r'<td class="strong">([^<{]+?)\s*(<span class="tag".*?)?</td>',
+            page, re.S))
+        self.assertEqual(sorted(cellules), ["B2 CDA", "Formation cyber"])
+        self.assertIn("e-mail", cellules["Formation cyber"])
+        self.assertEqual(cellules["B2 CDA"], "")
 
     def test_only_the_email_list_asks_for_an_address(self):
         _, classe = self.make_roster()
@@ -4065,13 +4071,15 @@ class EmailRosterTest(RosterTest):
         self.register_email(path, "ada@exemple.fr")
         self.assertEqual(self.entries(roster_id)["entries"][0]["email"], "")
 
-    def test_an_unknown_kind_falls_back_to_a_class_list(self):
+    def test_an_unchecked_box_makes_a_class_list(self):
+        """Ni case ni ancien champ `kind` : une liste de classe ordinaire."""
         resp = self.admin.post("/admin/listes",
-                               data={"title": "X", "kind": "pirate"})
+                               data={"title": "X", "kind": "email"})
         roster_id = int(resp.headers["Location"].rstrip("/").split("/")[-1])
-        page = self.admin.get("/admin/").get_data(as_text=True)
-        self.assertLess(page.index('href="/admin/listes/%d"' % roster_id),
-                        page.index('data-fold="roster-email"'))
+        page = self.admin.get("/admin/listes/%d" % roster_id) \
+                         .get_data(as_text=True)
+        self.assertIn("Liste de classe créée", page)
+        self.assertNotIn("<th>Adresse e-mail</th>", page)
 
     def test_excel_export_with_addresses(self):
         from openpyxl import load_workbook
