@@ -5,9 +5,9 @@ eleve le flashe avec son telephone, saisit son nom et son prenom, et
 valide. L'enseignant voit les inscriptions arriver, garde la liste aussi
 longtemps qu'il veut, et l'exporte en Excel.
 
-Une liste de **recuperation d'e-mails** suit le meme chemin, avec un
-champ de plus : l'adresse e-mail de chaque auditeur. C'est le genre de la
-liste (`kind`) qui en decide, a sa creation.
+Une case cochee a la creation demande en plus l'adresse e-mail de chaque
+eleve : la liste devient une liste de recuperation d'e-mails. C'est son
+genre (`kind`) qui en garde la trace.
 
 Rien a voir avec une session d'exercices : pas de jeton, pas de cookie,
 pas de copie. Une liste n'est qu'un releve de noms horodates.
@@ -41,10 +41,6 @@ NAME_MAX = 60
 TITLE_MAX = 120
 # Longueur maximale d'une adresse e-mail (RFC 5321).
 EMAIL_MAX = 254
-
-# Les deux genres de liste : la liste de classe, et la liste de
-# recuperation d'e-mails, qui demande en plus une adresse.
-KINDS = ("class", "email")
 
 # Une adresse plausible : quelque chose, une arobase, un domaine a point.
 # On ne cherche pas a tout valider, seulement a arreter la faute de frappe
@@ -111,14 +107,12 @@ def entries_of(roster_id):
     )
 
 
-def listing(kind):
-    """Les listes d'un genre, la plus recente en tete, avec leur effectif."""
+def listing():
+    """Toutes les listes, la plus recente en tete, avec leur effectif."""
     return query(
         """SELECT r.*, COUNT(e.id) AS entries
              FROM roster r LEFT JOIN roster_entry e ON e.roster_id = r.id
-            WHERE r.kind = ?
             GROUP BY r.id ORDER BY r.created_at DESC, r.id DESC""",
-        (kind,),
     )
 
 
@@ -164,7 +158,7 @@ def register(code):
         (roster["id"], last, first), one=True)
     updated = False
     if already and wants_email and already["email"] != email:
-        # Le meme auditeur revient corriger son adresse : on garde la
+        # Le meme eleve revient corriger son adresse : on garde la
         # derniere, plutot que de l'inscrire une seconde fois.
         execute("UPDATE roster_entry SET email = ? WHERE id = ?",
                 (email, already["id"]))
@@ -197,9 +191,8 @@ def register(code):
 @require_admin
 def create():
     title = clean(request.form.get("title"), TITLE_MAX)
-    kind = request.form.get("kind", "class")
-    if kind not in KINDS:
-        kind = "class"
+    # La case « Demander aussi l'adresse e-mail » du tableau de bord.
+    kind = "email" if request.form.get("ask_email") else "class"
     if not title:
         return redirect(url_for("admin.dashboard",
                                 error="Donnez un nom à la liste."))
