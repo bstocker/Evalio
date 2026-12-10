@@ -8,7 +8,7 @@
    nombre d'inscrits, lisibles du fond de la salle. Rien d'autre. #}
 <div class="projection">
   <h1>{{ roster['title'] }}</h1>
-  <p class="projection-hint" id="hint">Flashez le QR code, puis indiquez votre nom et votre prénom.</p>
+  <p class="projection-hint" id="hint">Flashez le QR code, puis indiquez votre nom et votre prénom{% if roster['kind'] == 'email' %}, et votre adresse e-mail{% endif %}.</p>
   <p class="projection-hint" id="closed" hidden>Cette liste est close&nbsp;:
      elle n'accepte plus d'inscription.</p>
   <div class="roster-qr" id="qr" data-url="{{ join_url }}"

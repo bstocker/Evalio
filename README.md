@@ -410,6 +410,10 @@ La liste est **conservée** : on la retrouve dans la carte **Listes de classe**,
 
 Quelques garde-fous : un élève qui valide deux fois n'apparaît qu'une fois (casse ignorée), une liste ne dépasse pas 500 inscrits, et un nom saisi comme `=1+1` reste du texte dans le classeur, pas une formule. Les heures sont stockées en UTC et affichées à l'heure de Paris.
 
+La carte se **replie** d'un clic sur son titre, et le navigateur s'en souvient d'une visite à l'autre (`admin_folds.js`).
+
+**Récupération e-mail.** Tout en bas de l'espace enseignant, une seconde carte repliable fonctionne de la même façon, avec un champ de plus : chaque auditeur flashe le QR code et saisit son nom, son prénom et son **adresse e-mail**. Une adresse sans arobase ou sans domaine est refusée, le nom saisi restant en place. Un auditeur qui revient avec une autre adresse ne crée pas de doublon : sa nouvelle adresse remplace l'ancienne. Le classeur (`emails-<nom>.xlsx`) ajoute une colonne **Adresse e-mail**. C'est la même table que les listes de classe, distinguée par la colonne `roster.kind` (`class` ou `email`) ; une base déjà déployée reçoit ses deux colonnes au démarrage.
+
 Le QR code est dessiné dans le navigateur de l'enseignant par `qrcode-generator` (Kazuhiko Arase, licence MIT), copié dans `atelier/static/js/vendor/` : aucune dépendance Python de plus à installer sur l'hébergement.
 
 ### Les demandes d'exercices
@@ -751,8 +755,8 @@ Les **tables** nouvelles, elles, n'ont besoin de rien : `CREATE TABLE IF NOT EXI
 | `/demandes/<id>/documents.zip` | **clé partagée** | Documents d'une demande, pour l'Action |
 | `/demandes/<id>/termine` | **clé partagée** | PR ouverte ou demande refusée : supprime les documents (POST) |
 | `/admin/sessions/<id>/export.csv` | enseignant | Notes au format CSV (séparateur `;`) |
-| `/l/<code>` | public | **Page du QR code** d'une liste de classe : nom, prénom, Enregistrer |
-| `/admin/listes` | enseignant | Créer une liste de classe (POST) |
+| `/l/<code>` | public | **Page du QR code** d'une liste de classe : nom, prénom (et adresse e-mail pour une récupération e-mail), Enregistrer |
+| `/admin/listes` | enseignant | Créer une liste de classe ou de récupération e-mail (POST, champ `kind`) |
 | `/admin/listes/<id>` | enseignant | QR code, inscrits en direct, clore, rouvrir, supprimer |
 | `/admin/listes/<id>/projection` | enseignant | Le QR code seul, en grand, pour une fenêtre à part |
 | `/admin/api/listes/<id>` | enseignant | Les inscrits, relus toutes les 3 s |
@@ -776,7 +780,7 @@ atelier/
   qcm.py                Chapitre QCM : import Excel, modèle, rechargement
   sections.py           Chapitre QCM : sections de l'enseignant, rangement des QCM
   generation.py         Demandes d'exercices : issue GitHub, documents éphémères
-  roster.py             Listes de classe : QR code, inscriptions, export Excel
+  roster.py             Listes de classe et récupération e-mail : QR code, inscriptions, export Excel
   modules/              Un fichier par module d'exercices
     boucles.py  conditions.py  chaines.py
     tableaux.py  recursif.py   arguments.py
@@ -805,6 +809,7 @@ atelier/
     js/admin_live.js    Suivi direct (interrogation toutes les 5 s)
     js/admin_roster.js  Liste de classe : QR code, inscrits
     js/roster_projection.js  Fenêtre de projection d'une liste de classe
+    js/admin_folds.js   Cartes repliables du tableau de bord, état retenu
     js/vendor/          qrcode-generator (MIT), dessin du QR code
 test_atelier.py         Tests de bout en bout
 .env                    Genere par le deploiement, jamais versionne

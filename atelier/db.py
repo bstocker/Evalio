@@ -49,6 +49,8 @@ ADDED_COLUMNS = (
     ("session", "exam_mode", "INTEGER NOT NULL DEFAULT 0"),
     ("session", "created_by", "TEXT NOT NULL DEFAULT ''"),
     ("session", "revision_mode", "INTEGER NOT NULL DEFAULT 0"),
+    ("roster", "kind", "TEXT NOT NULL DEFAULT 'class'"),
+    ("roster_entry", "email", "TEXT NOT NULL DEFAULT ''"),
 )
 
 
