@@ -3282,14 +3282,16 @@ class AllemandTest(unittest.TestCase):
     setUp, tearDown = AtelierTest.setUp, AtelierTest.tearDown
     make_session, join = AtelierTest.make_session, AtelierTest.join
 
-    UNITES = ("allemand_u01", "allemand_u02", "allemand_u03")
+    # Numéro de l'unité dans le cours : il n'y a pas (encore) d'unité 4.
+    UNITES = {1: "allemand_u01", 2: "allemand_u02", 3: "allemand_u03",
+              5: "allemand_u05"}
 
     def motifs(self):
-        return [ex.PATTERNS[k] for unite in self.UNITES
+        return [ex.PATTERNS[k] for unite in self.UNITES.values()
                 for k in ex.MODULE_BY_KEY[unite].keys]
 
     def test_every_unit_sits_in_the_german_chapter(self):
-        for rang, unite in enumerate(self.UNITES, 1):
+        for rang, unite in self.UNITES.items():
             module = ex.MODULE_BY_KEY[unite]
             with self.subTest(unite=unite):
                 self.assertEqual(ex.CHAPTER_OF[unite].title, "Allemand")
