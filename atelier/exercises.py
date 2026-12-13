@@ -21,8 +21,9 @@ from .engine import (  # noqa: F401  — réexportés pour le reste de l'appli
     public_id, public_selection, qcm_pattern, register, render_code,
     shuffled_blanks, specs, substitute, target_rows, unregister,
 )
-from .modules import (allemand_u01, allemand_u02, allemand_u03, arguments,
-                      boucles, chaines, conditions, cyber_ebios,
+from .modules import (allemand_u01, allemand_u02, allemand_u03,
+                      allemand_u05, arguments, boucles, chaines,
+                      conditions, cyber_ebios,
                       docker_actions, docker_bases, docker_securite,
                       ie3514_s1, ie3514_s2,
                       ie3514_s3, ie3514_s4, ie3514_s5, linux_droits,
@@ -90,7 +91,7 @@ BASE_CHAPTERS = (
                 "d'allemand, unité par unité. Chaque erreur reçoit un indice "
                 "qui oriente sans donner la réponse.",
         modules=(allemand_u01.MODULE, allemand_u02.MODULE,
-                 allemand_u03.MODULE),
+                 allemand_u03.MODULE, allemand_u05.MODULE),
         action="Vérifier mes réponses",
     ),
     Chapter(
@@ -109,7 +110,7 @@ for _module in (boucles, conditions, chaines, tableaux, recursif,
                 linux_shell, linux_jeux, reseau_masques, docker_bases,
                 docker_actions, docker_securite, cyber_ebios, ie3514_s1,
                 ie3514_s2, ie3514_s3, ie3514_s4, ie3514_s5, allemand_u01,
-                allemand_u02, allemand_u03, qcm_docker):
+                allemand_u02, allemand_u03, allemand_u05, qcm_docker):
     register(_module.PATTERNS)
 
 # Modules importés actuellement chargés : clé -> Module. Reconstruits par
