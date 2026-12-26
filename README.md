@@ -301,7 +301,7 @@ Le module **« Sécurisation Docker »** (`docker_securite.py`) suit la séance 
 
 ### Le chapitre Cybersécurité
 
-L'analyse de risque, sur le cas fil rouge de l'atelier S1 : le **Groupement Alcyon**, une organisation fictive de la grande distribution. Le module **« EBIOS RM »** (`atelier/modules/cyber_ebios.py`) reprend les notions de l'atelier — valeur métier, bien support, événement redouté, source de risque, socle de sécurité, écosystème, scénarios et mesures — et les fait travailler dans les quatre modes, du niveau 1 au niveau 4 : 7 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 5 questions de cours.
+L'analyse de risque et la gestion des identités, sur le cas fil rouge des ateliers S1 et S2 : le **Groupement Alcyon**, une organisation fictive de la grande distribution. Le module **« EBIOS RM »** (`atelier/modules/cyber_ebios.py`) reprend les notions de l'atelier — valeur métier, bien support, événement redouté, source de risque, socle de sécurité, écosystème, scénarios et mesures — et les fait travailler dans les quatre modes, du niveau 1 au niveau 4 : 7 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 5 questions de cours.
 
 Comme au chapitre Réseau, un exercice montre une **fiche d'analyse** : les lignes `nom : valeur` sont les données, les lignes `nom = …` disent ce qu'on en tire.
 
@@ -319,6 +319,8 @@ Zone   = danger si Menace ≥ __________
 - Les **diagnostics** montrent les erreurs typiques de l'atelier : un outil rangé parmi les valeurs métier, une formule de menace renversée, une gravité jugée sur un serveur plutôt que sur le métier, un résiduel où l'on baisse la gravité avec des mesures qui ne réduisent que la vraisemblance.
 
 Les calculs se font en fractions exactes, et l'arrondi au centième se fait comme sur papier : 1/8 s'écrit `0,13`. Le bouton du chapitre affiche « Vérifier mon analyse ».
+
+Le module **« IAM et cycle de vie des identités »** (`atelier/modules/cyber_iam.py`) suit l'atelier S2, sur le même Groupement Alcyon. Il couvre le vocabulaire (entité, identité, attribut, compte), les sources qui font autorité selon la population, l'arrivée, la mutation et le départ (JML), RBAC et ABAC, les prestataires et les magasins, et la réconciliation. On y retrouve les quatre modes, du niveau 1 au niveau 4 : 8 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours. Il reprend les outils d'EBIOS (classement, prédiction, diagnostic), mais les scripts de l'atelier y deviennent des **fiches de règles** écrites en français, que les profils qui ne programment pas lisent aussi bien que les autres : numéroter les uid des homonymes, retirer avant d'ajouter, verrouiller avant de ranger, refuser un sponsor parti. Les personnes, les groupes et les demandes sont inventés : ni les données ni les solutions de l'atelier n'y figurent. `IamTest` vérifie, comme pour EBIOS, qu'aucune combinaison de menus ne reproduit la cible.
 
 ### Le chapitre Allemand
 
@@ -794,6 +796,7 @@ atelier/
     docker_bases.py     Chapitre Docker : les questions de la première séance
     docker_securite.py  Chapitre Docker : Trivy et durcissement des images
     cyber_ebios.py      Chapitre Cybersécurité : l'analyse de risque EBIOS RM
+    cyber_iam.py        Chapitre Cybersécurité : identités et cycle de vie (JML)
     qcm_docker.py       Le QCM livré avec l'application
   scoring.py            Barème : valeur d'un motif, essais manqués, pénalités
   student.py            Parcours étudiant et API
