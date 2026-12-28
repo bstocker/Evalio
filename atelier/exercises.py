@@ -23,7 +23,7 @@ from .engine import (  # noqa: F401  — réexportés pour le reste de l'appli
 )
 from .modules import (allemand_u01, allemand_u02, allemand_u03,
                       allemand_u05, arguments, boucles, chaines,
-                      conditions, cyber_ebios, cyber_iam,
+                      conditions, cyber_ebios, cyber_iam, cyber_sso,
                       docker_actions, docker_bases, docker_securite,
                       ie3514_s1, ie3514_s2,
                       ie3514_s3, ie3514_s4, ie3514_s5, linux_droits,
@@ -69,9 +69,10 @@ BASE_CHAPTERS = (
     Chapter(
         key="cyber",
         title="Cybersécurité",
-        summary="L'analyse de risque, la gestion des identités et les "
-                "référentiels de sécurité, module par module.",
-        modules=(cyber_ebios.MODULE, cyber_iam.MODULE),
+        summary="L'analyse de risque, la gestion des identités, "
+                "l'authentification et les référentiels de sécurité, "
+                "module par module.",
+        modules=(cyber_ebios.MODULE, cyber_iam.MODULE, cyber_sso.MODULE),
         action="Vérifier mon analyse",
     ),
     Chapter(
@@ -109,6 +110,7 @@ for _module in (boucles, conditions, chaines, tableaux, recursif,
                 arguments, linux_fichiers, linux_filtres, linux_droits,
                 linux_shell, linux_jeux, reseau_masques, docker_bases,
                 docker_actions, docker_securite, cyber_ebios, cyber_iam,
+                cyber_sso,
                 ie3514_s1, ie3514_s2, ie3514_s3, ie3514_s4, ie3514_s5,
                 allemand_u01, allemand_u02, allemand_u03, allemand_u05,
                 qcm_docker):
