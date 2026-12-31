@@ -29,7 +29,7 @@ from .modules import (allemand_u01, allemand_u02, allemand_u03,
                       ie3514_s3, ie3514_s4, ie3514_s5, linux_droits,
                       linux_fichiers, linux_filtres, linux_jeux,
                       linux_shell, qcm_docker, recursif, reseau_masques,
-                      tableaux)
+                      secu_hash, tableaux)
 
 # Chapitres livrés avec l'application. Le chapitre QCM reçoit en plus, à
 # l'exécution, les modules importés depuis la console (cf. `refresh`).
@@ -76,6 +76,14 @@ BASE_CHAPTERS = (
         action="Vérifier mon analyse",
     ),
     Chapter(
+        key="secu",
+        title="Programmation sécurisée",
+        summary="La sécurité écrite en Python : hachage, signature et mots "
+                "de passe, séance par séance.",
+        modules=(secu_hash.MODULE,),
+        action="Exécuter le script",
+    ),
+    Chapter(
         key="revisions",
         title="Révisions",
         summary="Des fiches à trous et des questions de cours pour réviser "
@@ -110,7 +118,7 @@ for _module in (boucles, conditions, chaines, tableaux, recursif,
                 arguments, linux_fichiers, linux_filtres, linux_droits,
                 linux_shell, linux_jeux, reseau_masques, docker_bases,
                 docker_actions, docker_securite, cyber_ebios, cyber_iam,
-                cyber_sso,
+                cyber_sso, secu_hash,
                 ie3514_s1, ie3514_s2, ie3514_s3, ie3514_s4, ie3514_s5,
                 allemand_u01, allemand_u02, allemand_u03, allemand_u05,
                 qcm_docker):
