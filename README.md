@@ -330,6 +330,8 @@ Le module **« Authentification, SSO et fédération »** (`atelier/modules/cybe
 
 La sécurité écrite en Python, séance par séance ; le bouton y affiche « Exécuter le script ». Le module **« Séance 1 : Hash »** (`atelier/modules/secu_hash.py`) suit la première séance du cours, hachage, signature et mots de passe compromis, sur un décor inventé, la Torréfaction Orvane. Il couvre l'empreinte SHA-256, l'attaque par dictionnaire, la règle de complexité et la règle moderne (15 caractères, absent de la liste des mots de passe compromis), la réponse de la base des fuites interrogée par préfixe, le sel, le contrôle d'intégrité d'un miroir, la signature RSA avec de petits nombres et le stockage avec scrypt. On y retrouve les quatre modes, du niveau 1 au niveau 4 : 8 scripts à compléter, 4 prédictions (seulement sur des sorties qui se calculent à la main), 4 bugs à expliquer et 4 questions de cours. Comptes, mots de passe et fichiers sont inventés : ni les données ni les solutions de l'atelier n'y figurent. Chaque sortie, pour chaque tirage et chaque combinaison de menus, a été obtenue en exécutant réellement le script avec Python, `hashlib` compris ; les bugs l'ont été dans leur version fautive et dans leur version corrigée. `HashTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
 
+Le module **« Séance 2 : Scapy »** (`atelier/modules/secu_scapy.py`) suit la deuxième séance, sur un réseau inventé de la même Torréfaction Orvane (10.20.7.0/24). Il couvre les couches d'une trame, le paquet SYN d'un scan, la lecture d'une réponse (ouvert, fermé ou filtré), la question ARP envoyée à tout le réseau, le relevé des réponses, le détecteur de MAC usurpée (une IP comptée une seule fois, un routeur autorisé), l'empoisonnement ARP et le périmètre d'un scan autorisé (adresses et dates de l'accord écrit). Même découpage : 8 scripts à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Aucun script n'envoie de trame : les réponses du réseau y sont écrites en dur, telles que `sr1` ou `srp` les rendraient, si bien que l'application recalcule les sorties en Python pur, sans dépendre de Scapy. Chaque sortie, pour chaque tirage et chaque combinaison de menus, a été obtenue en exécutant le script avec Scapy 2.8.0, la version de l'atelier ; les bugs l'ont été dans leur version fautive et dans leur version corrigée. `ScapyTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
+
 ### Le chapitre Allemand
 
 Des révisions de langue, une unité par module, 36 exercices chacune :
@@ -807,6 +809,7 @@ atelier/
     cyber_iam.py        Chapitre Cybersécurité : identités et cycle de vie (JML)
     cyber_sso.py        Chapitre Cybersécurité : authentification, SSO et fédération
     secu_hash.py        Chapitre Programmation sécurisée : hachage, signature, mots de passe
+    secu_scapy.py       Chapitre Programmation sécurisée : trames, scan de ports, ARP
     qcm_docker.py       Le QCM livré avec l'application
   scoring.py            Barème : valeur d'un motif, essais manqués, pénalités
   student.py            Parcours étudiant et API
