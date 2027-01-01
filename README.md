@@ -332,6 +332,8 @@ La sécurité écrite en Python, séance par séance ; le bouton y affiche « Ex
 
 Le module **« Séance 2 : Scapy »** (`atelier/modules/secu_scapy.py`) suit la deuxième séance, sur un réseau inventé de la même Torréfaction Orvane (10.20.7.0/24). Il couvre les couches d'une trame, le paquet SYN d'un scan, la lecture d'une réponse (ouvert, fermé ou filtré), la question ARP envoyée à tout le réseau, le relevé des réponses, le détecteur de MAC usurpée (une IP comptée une seule fois, un routeur autorisé), l'empoisonnement ARP et le périmètre d'un scan autorisé (adresses et dates de l'accord écrit). Même découpage : 8 scripts à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Aucun script n'envoie de trame : les réponses du réseau y sont écrites en dur, telles que `sr1` ou `srp` les rendraient, si bien que l'application recalcule les sorties en Python pur, sans dépendre de Scapy. Chaque sortie, pour chaque tirage et chaque combinaison de menus, a été obtenue en exécutant le script avec Scapy 2.8.0, la version de l'atelier ; les bugs l'ont été dans leur version fautive et dans leur version corrigée. `ScapyTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
 
+Le module **« Séance 3 : Surveillance »** (`atelier/modules/secu_surveillance.py`) suit la troisième séance, du côté de celui qui surveille le portail Web de la Torréfaction Orvane. Il couvre la première ligne d'une requête HTTP, le choix entre HTTP et HTTPS, la reconnaissance d'une requête parmi les paquets capturés (des données, en TCP, vers le port 80), la lecture d'un champ « clé=valeur » passé en clair, le repérage d'un SYN, le compte par source ou en tout, l'alerte au-delà d'un seuil et le réglage de ce seuil. Même découpage : 8 scripts à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Aucun script n'écoute ni n'envoie de paquet, et aucun ne reproduit l'attaque de l'atelier : l'inondation de SYN n'y apparaît que par les traces qu'elle laisse au détecteur. Chaque sortie, pour chaque tirage et chaque combinaison de menus, a été obtenue en exécutant le script avec Scapy 2.8.0 ; les bugs l'ont été dans leur version fautive et dans leur version corrigée. `SurveillanceTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
+
 ### Le chapitre Allemand
 
 Des révisions de langue, une unité par module, 36 exercices chacune :
@@ -810,6 +812,7 @@ atelier/
     cyber_sso.py        Chapitre Cybersécurité : authentification, SSO et fédération
     secu_hash.py        Chapitre Programmation sécurisée : hachage, signature, mots de passe
     secu_scapy.py       Chapitre Programmation sécurisée : trames, scan de ports, ARP
+    secu_surveillance.py  Chapitre Programmation sécurisée : écoute HTTP, SYN, seuil d'alerte
     qcm_docker.py       Le QCM livré avec l'application
   scoring.py            Barème : valeur d'un motif, essais manqués, pénalités
   student.py            Parcours étudiant et API
