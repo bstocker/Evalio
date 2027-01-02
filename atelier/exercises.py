@@ -22,7 +22,8 @@ from .engine import (  # noqa: F401  — réexportés pour le reste de l'appli
     shuffled_blanks, specs, substitute, target_rows, unregister,
 )
 from .modules import (allemand_u01, allemand_u02, allemand_u03,
-                      allemand_u05, arguments, boucles, chaines,
+                      allemand_u05, arguments, bdd_maintenance, boucles,
+                      chaines,
                       conditions, cyber_ebios, cyber_iam, cyber_iga,
                       cyber_sso,
                       docker_actions, docker_bases, docker_securite,
@@ -89,6 +90,14 @@ BASE_CHAPTERS = (
         action="Exécuter le script",
     ),
     Chapter(
+        key="bdd",
+        title="Base de données",
+        summary="Interroger une base relationnelle en SQL, séance par "
+                "séance.",
+        modules=(bdd_maintenance.MODULE,),
+        action="Exécuter la requête",
+    ),
+    Chapter(
         key="revisions",
         title="Révisions",
         summary="Des fiches à trous et des questions de cours pour réviser "
@@ -124,7 +133,7 @@ for _module in (boucles, conditions, chaines, tableaux, recursif,
                 linux_shell, linux_jeux, reseau_masques, docker_bases,
                 docker_actions, docker_securite, cyber_ebios, cyber_iam,
                 cyber_sso, cyber_iga, secu_hash, secu_scapy,
-                secu_surveillance, secu_chiffrement,
+                secu_surveillance, secu_chiffrement, bdd_maintenance,
                 ie3514_s1, ie3514_s2, ie3514_s3, ie3514_s4, ie3514_s5,
                 allemand_u01, allemand_u02, allemand_u03, allemand_u05,
                 qcm_docker):
