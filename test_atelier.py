@@ -3579,6 +3579,78 @@ class HashTest(unittest.TestCase):
         self.assertEqual(places, {"c0", "c1", "c2", "c3"})
 
 
+class ScapyTest(unittest.TestCase):
+    """Le module « Séance 2 : Scapy » du chapitre Programmation sécurisée."""
+
+    def motifs(self):
+        return [ex.PATTERNS[k] for k in ex.MODULE_BY_KEY["secu_scapy"].keys]
+
+    def cible(self, key, cas=0):
+        params = {"cas": cas}
+        params.update(ex.PATTERNS[key].derive(params))
+        return ex.target_rows(key, params)
+
+    def test_twenty_exercises_after_the_first_session(self):
+        motifs = self.motifs()
+        self.assertEqual(len(motifs), 20)
+        for pattern in motifs:
+            with self.subTest(exercice=pattern.key):
+                self.assertTrue(pattern.key.startswith("scapy_"))
+                self.assertEqual(ex.chapter_of(pattern.key).key, "secu")
+        chapitre = [m.key for m in ex.CHAPTER_OF["secu_scapy"].modules]
+        self.assertEqual(chapitre, ["secu_hash", "secu_scapy"])
+        self.assertEqual(ex.MODULE_BY_KEY["secu_scapy"].title,
+                         "Séance 2 : Scapy")
+
+    def test_every_mode_and_every_level(self):
+        motifs = self.motifs()
+        self.assertEqual({p.mode for p in motifs},
+                         {"complete", "predict", "debug", "qcm"})
+        self.assertEqual({p.level for p in motifs}, set(ex.LEVELS))
+
+    def test_no_combination_of_menus_reproduces_the_target(self):
+        """Pas même en se trompant sur deux menus à la fois."""
+        for pattern in self.motifs():
+            if pattern.mode != "complete":
+                continue
+            menus = [[(b, o.id) for o in options]
+                     for b, (_label, options) in pattern.blanks.items()]
+            for params in tirages(pattern):
+                cible = ex.target_rows(pattern.key, params)
+                for combinaison in itertools.product(*menus):
+                    selection = dict(combinaison)
+                    if selection == pattern.ref:
+                        continue
+                    with self.subTest(exercice=pattern.key,
+                                      selection=selection):
+                        self.assertNotEqual(
+                            ex.build_rows(pattern.key, params, selection),
+                            cible)
+
+    def test_a_silent_port_is_filtered_not_closed(self):
+        self.assertIn("port 8080 filtré", self.cible("scapy_interpreter"))
+        self.assertIn("port 443 fermé", self.cible("scapy_interpreter"))
+
+    def test_an_authorised_router_raises_no_alert(self):
+        self.assertEqual(self.cible("scapy_detecteur"), [
+            "normal : 02:7a:14:00:07:01 10.20.7.1, 10.20.7.254",
+            "normal : 02:7a:14:00:07:05 10.20.7.5",
+            "ALERTE : 02:7a:14:00:07:06 utilisée par 10.20.7.6, "
+            "10.20.7.9"])
+
+    def test_the_last_day_of_the_agreement_still_counts(self):
+        self.assertIn("10.20.7.1 2027-03-12 autorisé",
+                      self.cible("scapy_perimetre"))
+
+    def test_the_gateway_is_the_disputed_address(self):
+        self.assertTrue(self.cible("scapy_empoisonnement")[0].startswith(
+            "ALERTE : 10.20.7.1 annoncée par"))
+
+    def test_the_right_answers_move_around(self):
+        places = {p.ref["choix"] for p in self.motifs() if p.mode == "qcm"}
+        self.assertEqual(places, {"c0", "c1", "c2", "c3"})
+
+
 class AllemandTest(unittest.TestCase):
     """Chapitre Allemand : chaque erreur reçoit un indice, jamais la réponse."""
 
