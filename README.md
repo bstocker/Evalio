@@ -163,7 +163,7 @@ Le catalogue a trois étages : **chapitre → module → exercice**.
 
 Un **chapitre** réunit des modules d'un même domaine. Un **module** porte un titre, un niveau indicatif et un résumé. Chaque **exercice** garde son propre niveau, plus fin, et son mode.
 
-Neuf chapitres aujourd'hui : **Langage C**, **Ligne de commande Linux**, **Réseau**, **Docker**, **Cybersécurité**, **Programmation sécurisée**, **Révisions** et **Allemand**, tous décrits en Python dans `atelier/modules/`, et **QCM**, qui accueille en plus des modules **importés au format Excel** depuis la console (voir **Le chapitre QCM**).
+Dix chapitres aujourd'hui : **Langage C**, **Ligne de commande Linux**, **Réseau**, **Docker**, **Cybersécurité**, **Programmation sécurisée**, **Base de données**, **Révisions** et **Allemand**, tous décrits en Python dans `atelier/modules/`, et **QCM**, qui accueille en plus des modules **importés au format Excel** depuis la console (voir **Le chapitre QCM**).
 
 **55 exercices de C** répartis en six modules :
 
@@ -338,6 +338,12 @@ Le module **« Séance 2 : Scapy »** (`atelier/modules/secu_scapy.py`) suit la 
 Le module **« Séance 3 : Surveillance »** (`atelier/modules/secu_surveillance.py`) suit la troisième séance, du côté de celui qui surveille le portail Web de la Torréfaction Orvane. Il couvre la première ligne d'une requête HTTP, le choix entre HTTP et HTTPS, la reconnaissance d'une requête parmi les paquets capturés (des données, en TCP, vers le port 80), la lecture d'un champ « clé=valeur » passé en clair, le repérage d'un SYN, le compte par source ou en tout, l'alerte au-delà d'un seuil et le réglage de ce seuil. Même découpage : 8 scripts à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Aucun script n'écoute ni n'envoie de paquet, et aucun ne reproduit l'attaque de l'atelier : l'inondation de SYN n'y apparaît que par les traces qu'elle laisse au détecteur. Chaque sortie, pour chaque tirage et chaque combinaison de menus, a été obtenue en exécutant le script avec Scapy 2.8.0 ; les bugs l'ont été dans leur version fautive et dans leur version corrigée. `SurveillanceTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
 
 Le module **« Séance 4 : Chiffrement »** (`atelier/modules/secu_chiffrement.py`) suit la quatrième séance : chiffrer un fichier et protéger sa clé. Il couvre le passage du texte aux octets, ce qu'un jeton Fernet laisse voir sans la clé (version, date, IV), l'ouverture d'un jeton avec la clé lue dans `FERNET_KEY` (jeton abîmé ou autre clé : refusé), la clé restée dans l'historique git, la recherche d'une clé écrite dans le code, les obligations du RGPD après un vol, la taille d'un message chiffré avec Fernet et avec SecretBox, et un mot de passe comme clé (PBKDF2 et sel). Même découpage : 8 scripts à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Le chiffrement tire un IV au hasard : les scripts ouvrent donc des jetons fabriqués à l'avance, écrits en dur, ou n'affichent d'un jeton neuf que sa longueur et son verdict. La clé de ces jetons n'est écrite nulle part dans le dépôt, comme l'enseigne la séance. Chaque sortie, pour chaque tirage et chaque combinaison de menus, a été obtenue en exécutant le script avec cryptography 51.0.1 et PyNaCl 1.6.2, les versions de l'atelier, la clé étant fournie par `FERNET_KEY` ; les bugs l'ont été dans leur version fautive et dans leur version corrigée. `ChiffrementTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
+
+### Le chapitre Base de données
+
+Des requêtes SQL, séance par séance ; le bouton y affiche « Exécuter la requête ». Le module **« Séance 1 : Atelier maintenance »** (`atelier/modules/bdd_maintenance.py`) suit la première séance du cours de gestion des données. Il reprend le modèle de la base de maintenance de l'atelier (ligne, machine, panne, intervention, technicien, pièce, pièce utilisée), mais sur une petite base inventée, la Conserverie Alvéa : 9 machines, 14 pannes, 17 interventions. Il couvre le tri et la limite, le compte avec et sans les `NULL`, `JOIN` et `LEFT JOIN`, `GROUP BY` et `HAVING`, le coût des arrêts par ligne, le chemin de la machine au prix des pièces et le piège du double comptage. On y retrouve les quatre modes, du niveau 1 au niveau 4 : 8 requêtes à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours. Chaque exercice montre en commentaire le contenu des tables qu'il interroge, si bien que le résultat se lit et se prédit à la main.
+
+La sortie n'est pas calculée de tête : l'application exécute réellement la requête choisie, avec SQLite (livré avec Python), sur la base chargée en mémoire. Les requêtes n'emploient que du SQL commun à SQLite et à MySQL 8, le moteur de l'atelier : chaque variante (418 requêtes, pour chaque tirage et chaque combinaison de menus, bugs fautifs et corrigés compris) a été rejouée sur MySQL 8.0 en mode `ONLY_FULL_GROUP_BY`, avec un résultat identique. Ce contrôle a obligé à départager les ex aequo dans les tris, faute de quoi les deux moteurs ne rangeaient pas les lignes égales dans le même ordre. `BddTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
 
 ### Le chapitre Allemand
 
@@ -820,6 +826,7 @@ atelier/
     secu_scapy.py       Chapitre Programmation sécurisée : trames, scan de ports, ARP
     secu_surveillance.py  Chapitre Programmation sécurisée : écoute HTTP, SYN, seuil d'alerte
     secu_chiffrement.py   Chapitre Programmation sécurisée : Fernet, clé hors du code, RGPD
+    bdd_maintenance.py  Chapitre Base de données : requêtes SQL sur la base de maintenance
     qcm_docker.py       Le QCM livré avec l'application
   scoring.py            Barème : valeur d'un motif, essais manqués, pénalités
   student.py            Parcours étudiant et API

@@ -3796,6 +3796,89 @@ class ChiffrementTest(unittest.TestCase):
         self.assertEqual(places, {"c0", "c1", "c2", "c3"})
 
 
+class BddTest(unittest.TestCase):
+    """Le module « Séance 1 : Atelier maintenance » du chapitre Base de
+    données."""
+
+    def motifs(self):
+        return [ex.PATTERNS[k]
+                for k in ex.MODULE_BY_KEY["bdd_maintenance"].keys]
+
+    def cible(self, key, cas=None):
+        pattern = ex.PATTERNS[key]
+        params = {} if cas is None else {"cas": cas}
+        if pattern.derive:
+            params.update(pattern.derive(params))
+        return ex.target_rows(key, params)
+
+    def test_twenty_exercises_in_a_chapter_of_their_own(self):
+        motifs = self.motifs()
+        self.assertEqual(len(motifs), 20)
+        for pattern in motifs:
+            with self.subTest(exercice=pattern.key):
+                self.assertTrue(pattern.key.startswith("sql_"))
+                self.assertEqual(ex.chapter_of(pattern.key).key, "bdd")
+        chapitre = ex.CHAPTER_OF["bdd_maintenance"]
+        self.assertEqual(chapitre.title, "Base de données")
+        self.assertEqual(chapitre.action, "Exécuter la requête")
+        self.assertEqual(ex.MODULE_BY_KEY["bdd_maintenance"].title,
+                         "Séance 1 : Atelier maintenance")
+
+    def test_every_mode_and_every_level(self):
+        motifs = self.motifs()
+        self.assertEqual({p.mode for p in motifs},
+                         {"complete", "predict", "debug", "qcm"})
+        self.assertEqual({p.level for p in motifs}, set(ex.LEVELS))
+
+    def test_no_combination_of_menus_reproduces_the_target(self):
+        """Pas même en se trompant sur deux menus à la fois."""
+        for pattern in self.motifs():
+            if pattern.mode != "complete":
+                continue
+            menus = [[(b, o.id) for o in options]
+                     for b, (_label, options) in pattern.blanks.items()]
+            for params in tirages(pattern):
+                cible = ex.target_rows(pattern.key, params)
+                for combinaison in itertools.product(*menus):
+                    selection = dict(combinaison)
+                    if selection == pattern.ref:
+                        continue
+                    with self.subTest(exercice=pattern.key,
+                                      selection=selection):
+                        self.assertNotEqual(
+                            ex.build_rows(pattern.key, params, selection),
+                            cible)
+
+    def test_the_query_shown_is_the_query_run(self):
+        """La sortie vient de la requête affichée, exécutée telle quelle."""
+        from atelier.modules.bdd_maintenance import executer
+        for pattern in self.motifs():
+            if pattern.mode not in ("complete", "predict"):
+                continue
+            for params in tirages(pattern):
+                with self.subTest(exercice=pattern.key, params=params):
+                    code = ex.render_code(pattern.key, params, pattern.ref)
+                    self.assertEqual(executer(code),
+                                     ex.target_rows(pattern.key, params))
+
+    def test_a_null_is_not_equal_to_null(self):
+        self.assertEqual(ex.broken_rows("sql_bug_null", {})[1:],
+                         ["(aucune ligne)"])
+        self.assertEqual(len(self.cible("sql_bug_null")), 4)
+
+    def test_a_machine_without_fault_counts_zero(self):
+        self.assertIn("ETI-01 | 0", self.cible("sql_toutes", 0))
+
+    def test_the_costliest_line_is_not_the_most_stopped_one(self):
+        self.assertEqual(self.cible("sql_cout")[1:3],
+                         ["Cuisson | 27.0 | 24300.0",
+                          "Conditionnement | 7.5 | 4500.0"])
+
+    def test_the_right_answers_move_around(self):
+        places = {p.ref["choix"] for p in self.motifs() if p.mode == "qcm"}
+        self.assertEqual(places, {"c0", "c1", "c2", "c3"})
+
+
 class AllemandTest(unittest.TestCase):
     """Chapitre Allemand : chaque erreur reçoit un indice, jamais la réponse."""
 
