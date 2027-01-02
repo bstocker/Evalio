@@ -3717,6 +3717,85 @@ class SurveillanceTest(unittest.TestCase):
         self.assertEqual(places, {"c0", "c1", "c2", "c3"})
 
 
+class ChiffrementTest(unittest.TestCase):
+    """Le module « Séance 4 : Chiffrement » du chapitre Programmation
+    sécurisée."""
+
+    def motifs(self):
+        return [ex.PATTERNS[k]
+                for k in ex.MODULE_BY_KEY["secu_chiffrement"].keys]
+
+    def cible(self, key, cas=0):
+        params = {"cas": cas}
+        params.update(ex.PATTERNS[key].derive(params))
+        return ex.target_rows(key, params)
+
+    def test_twenty_exercises_after_the_third_session(self):
+        motifs = self.motifs()
+        self.assertEqual(len(motifs), 20)
+        for pattern in motifs:
+            with self.subTest(exercice=pattern.key):
+                self.assertTrue(pattern.key.startswith("chif_"))
+                self.assertEqual(ex.chapter_of(pattern.key).key, "secu")
+        chapitre = [m.key for m in ex.CHAPTER_OF["secu_chiffrement"].modules]
+        self.assertEqual(chapitre[:4], ["secu_hash", "secu_scapy",
+                                        "secu_surveillance",
+                                        "secu_chiffrement"])
+        self.assertEqual(ex.MODULE_BY_KEY["secu_chiffrement"].title,
+                         "Séance 4 : Chiffrement")
+
+    def test_every_mode_and_every_level(self):
+        motifs = self.motifs()
+        self.assertEqual({p.mode for p in motifs},
+                         {"complete", "predict", "debug", "qcm"})
+        self.assertEqual({p.level for p in motifs}, set(ex.LEVELS))
+
+    def test_no_combination_of_menus_reproduces_the_target(self):
+        """Pas même en se trompant sur deux menus à la fois."""
+        for pattern in self.motifs():
+            if pattern.mode != "complete":
+                continue
+            menus = [[(b, o.id) for o in options]
+                     for b, (_label, options) in pattern.blanks.items()]
+            for params in tirages(pattern):
+                cible = ex.target_rows(pattern.key, params)
+                for combinaison in itertools.product(*menus):
+                    selection = dict(combinaison)
+                    if selection == pattern.ref:
+                        continue
+                    with self.subTest(exercice=pattern.key,
+                                      selection=selection):
+                        self.assertNotEqual(
+                            ex.build_rows(pattern.key, params, selection),
+                            cible)
+
+    def test_no_sheet_writes_the_key_of_its_tokens(self):
+        """Les jetons sont en dur, leur clé jamais : on la lit dans
+        FERNET_KEY."""
+        for pattern in self.motifs():
+            with self.subTest(exercice=pattern.key):
+                self.assertNotIn("generate_key()).decrypt", pattern.tpl)
+                if "jetons" in pattern.tpl and pattern.key != \
+                        "chif_bug_cle_neuve":
+                    self.assertIn("os.environ", pattern.tpl)
+
+    def test_the_date_of_a_token_reads_without_the_key(self):
+        self.assertIn("date : 2027-03-08 09:30:00+00:00",
+                      self.cible("chif_jeton"))
+
+    def test_a_damaged_token_is_refused(self):
+        self.assertEqual(self.cible("chif_ouvrir")[1:],
+                         ["abîmé : refusé", "autre clé : refusé"])
+
+    def test_a_key_left_on_the_disk_is_like_no_encryption(self):
+        self.assertIn("clé USB du commercial : registre, CNIL, personnes",
+                      self.cible("chif_rgpd"))
+
+    def test_the_right_answers_move_around(self):
+        places = {p.ref["choix"] for p in self.motifs() if p.mode == "qcm"}
+        self.assertEqual(places, {"c0", "c1", "c2", "c3"})
+
+
 class AllemandTest(unittest.TestCase):
     """Chapitre Allemand : chaque erreur reçoit un indice, jamais la réponse."""
 
