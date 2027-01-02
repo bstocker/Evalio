@@ -3428,6 +3428,85 @@ class SsoTest(unittest.TestCase):
         self.assertEqual(places, {"c0", "c1", "c2", "c3"})
 
 
+class IgaTest(unittest.TestCase):
+    """Le module « Habilitations » : les mêmes fiches que l'IAM."""
+
+    def motifs(self):
+        return [ex.PATTERNS[k] for k in ex.MODULE_BY_KEY["cyber_iga"].keys]
+
+    def cible(self, key, cas=0):
+        params = {"cas": cas}
+        params.update(ex.PATTERNS[key].derive(params))
+        return ex.target_rows(key, params)
+
+    def test_twenty_exercises_in_the_cyber_chapter(self):
+        motifs = self.motifs()
+        self.assertEqual(len(motifs), 20)
+        for pattern in motifs:
+            with self.subTest(exercice=pattern.key):
+                self.assertTrue(pattern.key.startswith("iga_"))
+                self.assertEqual(ex.chapter_of(pattern.key).key, "cyber")
+
+    def test_every_mode_and_every_level(self):
+        motifs = self.motifs()
+        self.assertEqual({p.mode for p in motifs},
+                         {"complete", "predict", "debug", "qcm"})
+        self.assertEqual({p.level for p in motifs}, set(ex.LEVELS))
+
+    def test_every_sheet_explains_how_to_read_itself(self):
+        for pattern in self.motifs():
+            if pattern.mode == "qcm":
+                continue
+            with self.subTest(exercice=pattern.key):
+                self.assertIn("fiche d'analyse", pattern.lesson[0])
+
+    def test_nothing_speaks_of_programs(self):
+        """Les scripts de l'atelier deviennent des règles écrites."""
+        for pattern in self.motifs():
+            with self.subTest(exercice=pattern.key):
+                texte = " ".join((pattern.brief, pattern.why)
+                                 + tuple(pattern.lesson))
+                for mot in ("programme", "instruction", "code", "boucle",
+                            "Il n'y arrive"):
+                    self.assertNotIn(mot, texte)
+
+    def test_no_combination_of_menus_reproduces_the_target(self):
+        """Pas même en se trompant sur deux menus à la fois."""
+        for pattern in self.motifs():
+            if pattern.mode != "complete":
+                continue
+            menus = [[(b, o.id) for o in options]
+                     for b, (_label, options) in pattern.blanks.items()]
+            for params in tirages(pattern):
+                cible = ex.target_rows(pattern.key, params)
+                for combinaison in itertools.product(*menus):
+                    selection = dict(combinaison)
+                    if selection == pattern.ref:
+                        continue
+                    with self.subTest(exercice=pattern.key,
+                                      selection=selection):
+                        self.assertNotEqual(
+                            ex.build_rows(pattern.key, params, selection),
+                            cible)
+
+    def test_the_cumul_is_forbidden_not_the_step(self):
+        cible = self.cible("iga_conflits")
+        self.assertIn("nblanc : aucun conflit", cible)
+        self.assertIn("z-reprise : R1", cible)
+
+    def test_an_unknown_account_is_closed_first(self):
+        self.assertEqual(self.cible("iga_orphelins")[0],
+                         "1. SAP z-reprise (titulaire inconnu)")
+
+    def test_an_exception_without_end_date_is_refused(self):
+        self.assertIn("EXC-06 : refusée (durée)",
+                      self.cible("iga_exceptions"))
+
+    def test_the_right_answers_move_around(self):
+        places = {p.ref["choix"] for p in self.motifs() if p.mode == "qcm"}
+        self.assertEqual(places, {"c0", "c1", "c2", "c3"})
+
+
 class HashTest(unittest.TestCase):
     """Le module « Séance 1 : Hash » du chapitre Programmation sécurisée."""
 
