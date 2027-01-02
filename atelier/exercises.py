@@ -30,7 +30,7 @@ from .modules import (allemand_u01, allemand_u02, allemand_u03,
                       ie3514_s3, ie3514_s4, ie3514_s5, linux_droits,
                       linux_fichiers, linux_filtres, linux_jeux,
                       linux_shell, qcm_docker, recursif, reseau_masques,
-                      secu_hash, secu_scapy,
+                      secu_chiffrement, secu_hash, secu_scapy,
                       secu_surveillance, tableaux)
 
 # Chapitres livrés avec l'application. Le chapitre QCM reçoit en plus, à
@@ -83,9 +83,9 @@ BASE_CHAPTERS = (
         title="Programmation sécurisée",
         summary="La sécurité écrite en Python, séance par séance : hachage, "
                 "signature et mots de passe, trames réseau avec Scapy, "
-                "surveillance d'un serveur Web.",
+                "surveillance d'un serveur Web, chiffrement.",
         modules=(secu_hash.MODULE, secu_scapy.MODULE,
-                 secu_surveillance.MODULE),
+                 secu_surveillance.MODULE, secu_chiffrement.MODULE),
         action="Exécuter le script",
     ),
     Chapter(
@@ -124,7 +124,7 @@ for _module in (boucles, conditions, chaines, tableaux, recursif,
                 linux_shell, linux_jeux, reseau_masques, docker_bases,
                 docker_actions, docker_securite, cyber_ebios, cyber_iam,
                 cyber_sso, cyber_iga, secu_hash, secu_scapy,
-                secu_surveillance,
+                secu_surveillance, secu_chiffrement,
                 ie3514_s1, ie3514_s2, ie3514_s3, ie3514_s4, ie3514_s5,
                 allemand_u01, allemand_u02, allemand_u03, allemand_u05,
                 qcm_docker):

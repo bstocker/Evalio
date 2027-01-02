@@ -337,6 +337,8 @@ Le module **« Séance 2 : Scapy »** (`atelier/modules/secu_scapy.py`) suit la 
 
 Le module **« Séance 3 : Surveillance »** (`atelier/modules/secu_surveillance.py`) suit la troisième séance, du côté de celui qui surveille le portail Web de la Torréfaction Orvane. Il couvre la première ligne d'une requête HTTP, le choix entre HTTP et HTTPS, la reconnaissance d'une requête parmi les paquets capturés (des données, en TCP, vers le port 80), la lecture d'un champ « clé=valeur » passé en clair, le repérage d'un SYN, le compte par source ou en tout, l'alerte au-delà d'un seuil et le réglage de ce seuil. Même découpage : 8 scripts à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Aucun script n'écoute ni n'envoie de paquet, et aucun ne reproduit l'attaque de l'atelier : l'inondation de SYN n'y apparaît que par les traces qu'elle laisse au détecteur. Chaque sortie, pour chaque tirage et chaque combinaison de menus, a été obtenue en exécutant le script avec Scapy 2.8.0 ; les bugs l'ont été dans leur version fautive et dans leur version corrigée. `SurveillanceTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
 
+Le module **« Séance 4 : Chiffrement »** (`atelier/modules/secu_chiffrement.py`) suit la quatrième séance : chiffrer un fichier et protéger sa clé. Il couvre le passage du texte aux octets, ce qu'un jeton Fernet laisse voir sans la clé (version, date, IV), l'ouverture d'un jeton avec la clé lue dans `FERNET_KEY` (jeton abîmé ou autre clé : refusé), la clé restée dans l'historique git, la recherche d'une clé écrite dans le code, les obligations du RGPD après un vol, la taille d'un message chiffré avec Fernet et avec SecretBox, et un mot de passe comme clé (PBKDF2 et sel). Même découpage : 8 scripts à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Le chiffrement tire un IV au hasard : les scripts ouvrent donc des jetons fabriqués à l'avance, écrits en dur, ou n'affichent d'un jeton neuf que sa longueur et son verdict. La clé de ces jetons n'est écrite nulle part dans le dépôt, comme l'enseigne la séance. Chaque sortie, pour chaque tirage et chaque combinaison de menus, a été obtenue en exécutant le script avec cryptography 51.0.1 et PyNaCl 1.6.2, les versions de l'atelier, la clé étant fournie par `FERNET_KEY` ; les bugs l'ont été dans leur version fautive et dans leur version corrigée. `ChiffrementTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
+
 ### Le chapitre Allemand
 
 Des révisions de langue, une unité par module, 36 exercices chacune :
@@ -817,6 +819,7 @@ atelier/
     secu_hash.py        Chapitre Programmation sécurisée : hachage, signature, mots de passe
     secu_scapy.py       Chapitre Programmation sécurisée : trames, scan de ports, ARP
     secu_surveillance.py  Chapitre Programmation sécurisée : écoute HTTP, SYN, seuil d'alerte
+    secu_chiffrement.py   Chapitre Programmation sécurisée : Fernet, clé hors du code, RGPD
     qcm_docker.py       Le QCM livré avec l'application
   scoring.py            Barème : valeur d'un motif, essais manqués, pénalités
   student.py            Parcours étudiant et API
