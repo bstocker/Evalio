@@ -199,13 +199,14 @@ Neuf chapitres aujourd'hui : **Langage C**, **Ligne de commande Linux**, **Rése
 | Les conteneurs : premiers pas | ●○○○ | 17 | `docker run -d -p`, `--name`, `docker ps -a`, `stop`, `start`, `rm`, Docker Hub |
 | Sécurisation Docker | ●●●○ | 20 | Trivy (dépendances, image, gating CI/CD), `USER`, `COPY --chown`, `.dockerignore`, build multi-étapes, `HEALTHCHECK` |
 
-**60 exercices de cybersécurité** en trois modules :
+**80 exercices de cybersécurité** en quatre modules :
 
 | Module | Niveau | Exercices | Ce qu'il fait travailler |
 | --- | --- | --- | --- |
 | EBIOS RM | ●●●○ | 20 | Valeurs métier et biens supports, critères D, I, C, échelle de gravité, socle NIST CSF 2.0 et ISO 27001, couples SR/OV, menace des parties prenantes, risque initial et résiduel |
 | IAM et cycle de vie des identités | ●●●○ | 20 | Entité, identité, attribut et compte, sources qui font autorité, arrivée, mutation et départ, RBAC et ABAC, prestataires et magasins, réconciliation |
 | Authentification, SSO et fédération | ●●●○ | 20 | Facteurs et faux site, mots de passe selon le NIST, OAuth 2.0, OpenID Connect et SAML, contrôle d'un JWT, sessions au départ, second facteur conditionnel, fédération |
+| Habilitations : construire le modèle | ●●●○ | 20 | IAM, IGA et PAM, droits, rôles métier et propriétaires, mots de SailPoint, séparation des tâches, causes des conflits, exceptions, comptes orphelins |
 
 **94 exercices de C, de Linux et de réseau** et **17 questions sur Docker**, plus les 15 questions du QCM livré.
 
@@ -303,7 +304,7 @@ Le module **« Sécurisation Docker »** (`docker_securite.py`) suit la séance 
 
 ### Le chapitre Cybersécurité
 
-L'analyse de risque, la gestion des identités et l'authentification, sur le cas fil rouge des ateliers S1 à S3 : le **Groupement Alcyon**, une organisation fictive de la grande distribution. Le module **« EBIOS RM »** (`atelier/modules/cyber_ebios.py`) reprend les notions de l'atelier — valeur métier, bien support, événement redouté, source de risque, socle de sécurité, écosystème, scénarios et mesures — et les fait travailler dans les quatre modes, du niveau 1 au niveau 4 : 7 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 5 questions de cours.
+L'analyse de risque, la gestion des identités, l'authentification et les habilitations, sur le cas fil rouge des ateliers S1 à S4 : le **Groupement Alcyon**, une organisation fictive de la grande distribution. Le module **« EBIOS RM »** (`atelier/modules/cyber_ebios.py`) reprend les notions de l'atelier — valeur métier, bien support, événement redouté, source de risque, socle de sécurité, écosystème, scénarios et mesures — et les fait travailler dans les quatre modes, du niveau 1 au niveau 4 : 7 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 5 questions de cours.
 
 Comme au chapitre Réseau, un exercice montre une **fiche d'analyse** : les lignes `nom : valeur` sont les données, les lignes `nom = …` disent ce qu'on en tire.
 
@@ -325,6 +326,8 @@ Les calculs se font en fractions exactes, et l'arrondi au centième se fait comm
 Le module **« IAM et cycle de vie des identités »** (`atelier/modules/cyber_iam.py`) suit l'atelier S2, sur le même Groupement Alcyon. Il couvre le vocabulaire (entité, identité, attribut, compte), les sources qui font autorité selon la population, l'arrivée, la mutation et le départ (JML), RBAC et ABAC, les prestataires et les magasins, et la réconciliation. On y retrouve les quatre modes, du niveau 1 au niveau 4 : 8 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours. Il reprend les outils d'EBIOS (classement, prédiction, diagnostic), mais les scripts de l'atelier y deviennent des **fiches de règles** écrites en français, que les profils qui ne programment pas lisent aussi bien que les autres : numéroter les uid des homonymes, retirer avant d'ajouter, verrouiller avant de ranger, refuser un sponsor parti. Les personnes, les groupes et les demandes sont inventés : ni les données ni les solutions de l'atelier n'y figurent. `IamTest` vérifie, comme pour EBIOS, qu'aucune combinaison de menus ne reproduit la cible.
 
 Le module **« Authentification, SSO et fédération »** (`atelier/modules/cyber_sso.py`) suit l'atelier S3. Il couvre les mots de l'authentification, les facteurs face au faux site (seul FIDO2 lui résiste), les mots de passe selon le NIST SP 800-63B-4, OAuth 2.0, OpenID Connect et SAML, les trois jetons d'une connexion, le contrôle d'un JWT, la fin d'un accès au départ (verrouiller ne coupe pas la session, révoquer si), le second facteur conditionnel de Keycloak et la fédération d'un partenaire. Même découpage que l'IAM : 8 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Les réglages de Keycloak de l'atelier y deviennent des fiches de règles : contrôler un jeton, dater la fin d'un accès, exiger un second facteur, juger un mot de passe. Comptes, jetons et horaires sont inventés. `SsoTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
+
+Le module **« Habilitations : construire le modèle »** (`atelier/modules/cyber_iga.py`) suit l'atelier S4. Il couvre IAM, IGA et PAM, le vocabulaire de la gouvernance des droits (droit, rôle métier, propriétaire, compte orphelin) et ses équivalents dans SailPoint IdentityIQ, la construction d'un rôle métier à partir des droits réels (le site est un attribut, pas un rôle), la séparation des tâches de la commande au paiement, les quatre causes d'un conflit et leur remède, les exceptions encadrées et les comptes orphelins. Même découpage : 8 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Comptes, droits et demandes sont inventés. `IgaTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
 
 ### Le chapitre Programmation sécurisée
 
@@ -810,6 +813,7 @@ atelier/
     cyber_ebios.py      Chapitre Cybersécurité : l'analyse de risque EBIOS RM
     cyber_iam.py        Chapitre Cybersécurité : identités et cycle de vie (JML)
     cyber_sso.py        Chapitre Cybersécurité : authentification, SSO et fédération
+    cyber_iga.py        Chapitre Cybersécurité : habilitations, rôles et séparation des tâches
     secu_hash.py        Chapitre Programmation sécurisée : hachage, signature, mots de passe
     secu_scapy.py       Chapitre Programmation sécurisée : trames, scan de ports, ARP
     secu_surveillance.py  Chapitre Programmation sécurisée : écoute HTTP, SYN, seuil d'alerte
