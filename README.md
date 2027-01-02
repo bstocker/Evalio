@@ -163,7 +163,7 @@ Le catalogue a trois étages : **chapitre → module → exercice**.
 
 Un **chapitre** réunit des modules d'un même domaine. Un **module** porte un titre, un niveau indicatif et un résumé. Chaque **exercice** garde son propre niveau, plus fin, et son mode.
 
-Huit chapitres aujourd'hui : **Langage C**, **Ligne de commande Linux**, **Réseau**, **Docker**, **Cybersécurité**, **Révisions** et **Allemand**, tous décrits en Python dans `atelier/modules/`, et **QCM**, qui accueille en plus des modules **importés au format Excel** depuis la console (voir **Le chapitre QCM**).
+Neuf chapitres aujourd'hui : **Langage C**, **Ligne de commande Linux**, **Réseau**, **Docker**, **Cybersécurité**, **Programmation sécurisée**, **Révisions** et **Allemand**, tous décrits en Python dans `atelier/modules/`, et **QCM**, qui accueille en plus des modules **importés au format Excel** depuis la console (voir **Le chapitre QCM**).
 
 **55 exercices de C** répartis en six modules :
 
@@ -328,6 +328,10 @@ Le module **« IAM et cycle de vie des identités »** (`atelier/modules/cyber_i
 Le module **« Authentification, SSO et fédération »** (`atelier/modules/cyber_sso.py`) suit l'atelier S3. Il couvre les mots de l'authentification, les facteurs face au faux site (seul FIDO2 lui résiste), les mots de passe selon le NIST SP 800-63B-4, OAuth 2.0, OpenID Connect et SAML, les trois jetons d'une connexion, le contrôle d'un JWT, la fin d'un accès au départ (verrouiller ne coupe pas la session, révoquer si), le second facteur conditionnel de Keycloak et la fédération d'un partenaire. Même découpage que l'IAM : 8 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Les réglages de Keycloak de l'atelier y deviennent des fiches de règles : contrôler un jeton, dater la fin d'un accès, exiger un second facteur, juger un mot de passe. Comptes, jetons et horaires sont inventés. `SsoTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
 
 Le module **« Habilitations : construire le modèle »** (`atelier/modules/cyber_iga.py`) suit l'atelier S4. Il couvre IAM, IGA et PAM, le vocabulaire de la gouvernance des droits (droit, rôle métier, propriétaire, compte orphelin) et ses équivalents dans SailPoint IdentityIQ, la construction d'un rôle métier à partir des droits réels (le site est un attribut, pas un rôle), la séparation des tâches de la commande au paiement, les quatre causes d'un conflit et leur remède, les exceptions encadrées et les comptes orphelins. Même découpage : 8 fiches à compléter, 4 prédictions, 4 bugs à expliquer et 4 questions de cours, du niveau 1 au niveau 4. Comptes, droits et demandes sont inventés. `IgaTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
+
+### Le chapitre Programmation sécurisée
+
+La sécurité écrite en Python, séance par séance ; le bouton y affiche « Exécuter le script ». Le module **« Séance 1 : Hash »** (`atelier/modules/secu_hash.py`) suit la première séance du cours, hachage, signature et mots de passe compromis, sur un décor inventé, la Torréfaction Orvane. Il couvre l'empreinte SHA-256, l'attaque par dictionnaire, la règle de complexité et la règle moderne (15 caractères, absent de la liste des mots de passe compromis), la réponse de la base des fuites interrogée par préfixe, le sel, le contrôle d'intégrité d'un miroir, la signature RSA avec de petits nombres et le stockage avec scrypt. On y retrouve les quatre modes, du niveau 1 au niveau 4 : 8 scripts à compléter, 4 prédictions (seulement sur des sorties qui se calculent à la main), 4 bugs à expliquer et 4 questions de cours. Comptes, mots de passe et fichiers sont inventés : ni les données ni les solutions de l'atelier n'y figurent. Chaque sortie, pour chaque tirage et chaque combinaison de menus, a été obtenue en exécutant réellement le script avec Python, `hashlib` compris ; les bugs l'ont été dans leur version fautive et dans leur version corrigée. `HashTest` vérifie qu'aucune combinaison de menus ne reproduit la cible.
 
 ### Le chapitre Allemand
 
@@ -806,6 +810,7 @@ atelier/
     cyber_iam.py        Chapitre Cybersécurité : identités et cycle de vie (JML)
     cyber_sso.py        Chapitre Cybersécurité : authentification, SSO et fédération
     cyber_iga.py        Chapitre Cybersécurité : habilitations, rôles et séparation des tâches
+    secu_hash.py        Chapitre Programmation sécurisée : hachage, signature, mots de passe
     qcm_docker.py       Le QCM livré avec l'application
   scoring.py            Barème : valeur d'un motif, essais manqués, pénalités
   student.py            Parcours étudiant et API

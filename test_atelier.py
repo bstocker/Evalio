@@ -1,6 +1,7 @@
 """Tests de bout en bout : session, exercices, penalites, notation."""
 
 import datetime
+import hashlib
 import io
 import ipaddress
 import itertools
@@ -3500,6 +3501,78 @@ class IgaTest(unittest.TestCase):
     def test_an_exception_without_end_date_is_refused(self):
         self.assertIn("EXC-06 : refusée (durée)",
                       self.cible("iga_exceptions"))
+
+    def test_the_right_answers_move_around(self):
+        places = {p.ref["choix"] for p in self.motifs() if p.mode == "qcm"}
+        self.assertEqual(places, {"c0", "c1", "c2", "c3"})
+
+
+class HashTest(unittest.TestCase):
+    """Le module « Séance 1 : Hash » du chapitre Programmation sécurisée."""
+
+    def motifs(self):
+        return [ex.PATTERNS[k] for k in ex.MODULE_BY_KEY["secu_hash"].keys]
+
+    def cible(self, key, cas=0):
+        params = {"cas": cas}
+        params.update(ex.PATTERNS[key].derive(params))
+        return ex.target_rows(key, params)
+
+    def test_twenty_exercises_in_a_chapter_of_their_own(self):
+        motifs = self.motifs()
+        self.assertEqual(len(motifs), 20)
+        for pattern in motifs:
+            with self.subTest(exercice=pattern.key):
+                self.assertTrue(pattern.key.startswith("hash_"))
+                self.assertEqual(ex.chapter_of(pattern.key).key, "secu")
+        self.assertEqual(ex.MODULE_BY_KEY["secu_hash"].title,
+                         "Séance 1 : Hash")
+
+    def test_every_mode_and_every_level(self):
+        motifs = self.motifs()
+        self.assertEqual({p.mode for p in motifs},
+                         {"complete", "predict", "debug", "qcm"})
+        self.assertEqual({p.level for p in motifs}, set(ex.LEVELS))
+
+    def test_no_combination_of_menus_reproduces_the_target(self):
+        """Pas même en se trompant sur deux menus à la fois."""
+        for pattern in self.motifs():
+            if pattern.mode != "complete":
+                continue
+            menus = [[(b, o.id) for o in options]
+                     for b, (_label, options) in pattern.blanks.items()]
+            for params in tirages(pattern):
+                cible = ex.target_rows(pattern.key, params)
+                for combinaison in itertools.product(*menus):
+                    selection = dict(combinaison)
+                    if selection == pattern.ref:
+                        continue
+                    with self.subTest(exercice=pattern.key,
+                                      selection=selection):
+                        self.assertNotEqual(
+                            ex.build_rows(pattern.key, params, selection),
+                            cible)
+
+    def test_the_sha256_digest_is_the_real_one(self):
+        self.assertEqual(self.cible("hash_empreinte")[0],
+                         "'arabica' 64 %s"
+                         % hashlib.sha256(b"arabica").hexdigest()[:16])
+
+    def test_a_long_but_common_password_is_refused(self):
+        self.assertIn("motdepasse12345 15 → refusé",
+                      self.cible("hash_regle_moderne"))
+
+    def test_a_neighbour_suffix_is_not_counted(self):
+        self.assertTrue(self.cible("hash_fuites")[1].endswith(" 0"))
+
+    def test_same_password_different_salts(self):
+        lignes = self.cible("hash_sel")
+        self.assertTrue(all(l.endswith("unique") for l in lignes))
+
+    def test_the_small_rsa_signature_checks_out(self):
+        self.assertEqual(self.cible("hash_rsa"),
+                         ["n = 77 phi = 60 d = 37", "signature = 62",
+                          "hash 13 : valide", "hash 14 : refusée"])
 
     def test_the_right_answers_move_around(self):
         places = {p.ref["choix"] for p in self.motifs() if p.mode == "qcm"}
